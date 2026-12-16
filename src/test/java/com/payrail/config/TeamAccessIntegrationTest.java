@@ -52,6 +52,24 @@ class TeamAccessIntegrationTest {
         mvc.perform(get("/api/v1/merchant/users").header("Authorization",bearer)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/merchant/roles").header("Authorization",bearer)).andExpect(status().isForbidden());
     }
+    @Test void auditPermissionEnforcedOverHttp() throws Exception {
+        var m=member();
+        UUID owner=jdbc.queryForObject("SELECT user_id FROM merchants WHERE id=?",UUID.class,m.merchant());
+        UUID event=jdbc.queryForObject("INSERT INTO security_audit_events(merchant_id,actor_user_id,event_type,resource_type) VALUES (?,?,'role.created','ROLE') RETURNING id",UUID.class,m.merchant(),owner);
+        var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String path="/api/v1/merchant/audit-logs";
+        String viewer="Bearer "+tokens.generateToken(m.ref(),m.id(),0);
+        String admin="Bearer "+tokens.generateToken(m.ref(),owner,0);
+        mvc.perform(get(path)).andExpect(status().isForbidden());
+        mvc.perform(get(path).header("Authorization",viewer)).andExpect(status().isForbidden());
+        mvc.perform(get(path+"/"+event).header("Authorization",viewer)).andExpect(status().isForbidden());
+        mvc.perform(get(path).header("Authorization",admin)).andExpect(status().isOk());
+        mvc.perform(get(path+"/"+event).header("Authorization",admin)).andExpect(status().isOk());
+        var foreign=member();
+        UUID foreignOwner=jdbc.queryForObject("SELECT user_id FROM merchants WHERE id=?",UUID.class,foreign.merchant());
+        mvc.perform(get(path+"/"+event).header("Authorization","Bearer "+tokens.generateToken(foreign.ref(),foreignOwner,0))).andExpect(status().isNotFound());
+        mvc.perform(delete(path+"/"+event).header("Authorization",admin)).andExpect(status().isForbidden());
+    }
     @Test void removedMemberCannotLogin() {
         var m=member();
         jdbc.update("UPDATE merchant_memberships SET removed_at=now() WHERE merchant_id=? AND user_id=?",m.merchant(),m.id());
