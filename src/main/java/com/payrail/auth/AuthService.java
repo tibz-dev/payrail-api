@@ -55,12 +55,15 @@ public class AuthService {
         return new RegisterResponse(merchantRef, user.getEmail(), merchant.getCreatedAt());
     }
 
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                         "Invalid email or password."));
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        var credentials = jdbc.queryForList("SELECT password_hash, credential_version, password_change_required FROM users WHERE id = ? FOR UPDATE", user.getId());
+        if (credentials.size() != 1 || Boolean.TRUE.equals(credentials.get(0).get("password_change_required")) ||
+            !passwordEncoder.matches(request.password(), (String) credentials.get(0).get("password_hash"))) {
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                     "Invalid email or password.");
         }
@@ -83,7 +86,7 @@ public class AuthService {
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                 "No eligible workspace or workspace selection required.");
         }
-        String token = jwtTokenProvider.generateToken(workspaces.get(0), user.getId());
+        String token = jwtTokenProvider.generateToken(workspaces.get(0), user.getId(), ((Number) credentials.get(0).get("credential_version")).longValue());
         return new AuthResponse(token, jwtTokenProvider.getExpiry(token));
     }
 }
