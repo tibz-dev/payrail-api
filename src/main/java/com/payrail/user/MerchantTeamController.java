@@ -69,7 +69,7 @@ public class MerchantTeamController {
     private Result mutate(Authentication auth, BulkRequest request, String action) {
         if (!(auth.getDetails() instanceof UUID actor)) throw forbidden();
         if (request.userIds() == null || request.userIds().isEmpty() || request.userIds().size() > 100
-            || request.userIds().contains(null) || new HashSet<>(request.userIds()).size() != request.userIds().size()
+            || request.userIds().stream().anyMatch(Objects::isNull) || new HashSet<>(request.userIds()).size() != request.userIds().size()
             || request.reason() == null || request.reason().isBlank() || request.reason().length() > 500
             || (request.expiresAt() != null && (!action.equals("BLOCK") || !request.expiresAt().isAfter(Instant.now())))) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR, HttpStatus.BAD_REQUEST, "Invalid targets, reason or expiry");
@@ -97,6 +97,8 @@ public class MerchantTeamController {
                     VALUES (?,?,?,?,?,?)
                     """, merchant,target,actor,action,request.reason(),request.expiresAt()==null?null:Timestamp.from(request.expiresAt()));
             }
+            if (!action.equals("RESTORE")) jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE merchant_id=? AND user_id=? AND revoked_at IS NULL",merchant,target);
+            jdbc.update("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type,resource_id,reason) VALUES (?,?,?,?,'MEMBERSHIP',?,?)",merchant,actor,target,"membership."+action.toLowerCase(Locale.ROOT),target,request.reason().trim());
             jdbc.update("""
                 INSERT INTO user_notifications (merchant_id,user_id,event_type,title,message)
                 VALUES (?,?,?,?,?)
