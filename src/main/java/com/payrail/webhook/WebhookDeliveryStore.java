@@ -14,7 +14,7 @@ public class WebhookDeliveryStore {
         this.jdbc = jdbc;
     }
 
-    public record Claim(UUID id, UUID token, int attempt) {}
+    public record Claim(UUID id, UUID token, int attempt, int attemptLimit) {}
 
     @Transactional
     public Optional<Claim> claim() {
@@ -23,7 +23,7 @@ public class WebhookDeliveryStore {
             WITH candidate AS (
                 SELECT j.id FROM webhook_delivery_jobs j
                 JOIN webhook_subscriptions s ON s.id = j.subscription_id
-                WHERE s.active = TRUE AND j.attempt_count < 8 AND
+                WHERE s.active = TRUE AND j.attempt_count < j.attempt_limit AND
                     ((j.status = 'PENDING' AND j.next_attempt_at <= now())
                     OR (j.status = 'IN_FLIGHT' AND j.lease_until <= now()))
                 ORDER BY j.next_attempt_at, j.id
@@ -33,15 +33,15 @@ public class WebhookDeliveryStore {
             SET status = 'IN_FLIGHT', lease_token = ?, lease_until = now() + interval '2 minutes',
                 attempt_count = attempt_count + 1
             FROM candidate WHERE j.id = candidate.id
-            RETURNING j.id, j.attempt_count
-            """, (rs, n) -> new Claim(rs.getObject("id", UUID.class), token, rs.getInt("attempt_count")), token);
+            RETURNING j.id, j.attempt_count, j.attempt_limit
+            """, (rs, n) -> new Claim(rs.getObject("id", UUID.class), token, rs.getInt("attempt_count"), rs.getInt("attempt_limit")), token);
         return rows.stream().findFirst();
     }
 
     @Transactional
     public boolean complete(Claim claim, Integer httpStatus) {
         boolean success = httpStatus != null && WebhookRetryPolicy.isSuccessful(httpStatus);
-        var delay = WebhookRetryPolicy.delayAfterFailure(claim.attempt());
+        var delay = WebhookRetryPolicy.delayAfterFailure(claim.attempt() - claim.attemptLimit() + WebhookRetryPolicy.MAX_ATTEMPTS);
         String status = success ? "DELIVERED" : delay.isPresent() ? "PENDING" : "DEAD_LETTER";
         long seconds = delay.map(java.time.Duration::toSeconds).orElse(0L);
         int updated = jdbc.update("""
@@ -61,7 +61,7 @@ public class WebhookDeliveryStore {
     public int recoverExhaustedLeases() {
         return jdbc.update("""
             UPDATE webhook_delivery_jobs SET status = 'DEAD_LETTER', lease_token = NULL, lease_until = NULL
-            WHERE status = 'IN_FLIGHT' AND lease_until <= now() AND attempt_count >= 8
+            WHERE status = 'IN_FLIGHT' AND lease_until <= now() AND attempt_count >= attempt_limit
             """);
     }
 }
