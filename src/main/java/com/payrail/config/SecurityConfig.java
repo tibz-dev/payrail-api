@@ -2,6 +2,7 @@ package com.payrail.config;
 
 import com.payrail.apikey.ApiKeyService;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -35,11 +36,17 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/v1/merchant/**").hasAuthority("JWT")
-                        .requestMatchers("/api/v1/payments", "/api/v1/payments/**").hasAnyAuthority("JWT", "API_KEY")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/api-keys").hasAuthority("api_keys.read")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/api-keys").hasAuthority("api_keys.manage")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/merchant/api-keys/*").hasAuthority("api_keys.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/webhooks/deliveries", "/api/v1/merchant/webhooks/deliveries/*/attempts").hasAuthority("webhooks.read")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/webhooks/deliveries/*/replay").hasAuthority("webhooks.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payments/*").hasAnyAuthority("payments.read", "API_KEY")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payments").hasAnyAuthority("payments.create", "API_KEY")
+                        .requestMatchers("/api/v1/merchant/**", "/api/v1/payments", "/api/v1/payments/**").denyAll()
                         .requestMatchers("/internal/mock-provider/**").denyAll()
                         .requestMatchers("/api/v1/auth/**", "/api/v1/checkout/**").permitAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().denyAll())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(new ApiKeyAuthFilter(apiKeyService), JwtAuthFilter.class)
                 .build();
