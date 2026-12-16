@@ -66,7 +66,7 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                         "No merchant associated with this account."));
 
-        String token = jwtTokenProvider.generateToken(merchant.getMerchantRef());
+        String token = jwtTokenProvider.generateToken(merchant.getMerchantRef(), user.getId());
         return new AuthResponse(token, jwtTokenProvider.getExpiry(token));
     }
 }
