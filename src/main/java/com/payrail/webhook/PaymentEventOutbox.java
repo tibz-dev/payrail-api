@@ -34,5 +34,11 @@ public class PaymentEventOutbox {
                 "currency", payment.getCurrency())));
         jdbc.update("INSERT INTO payment_event_outbox (id, payment_id, merchant_id, event_type, payload) VALUES (?, ?, ?, ?, ?)",
             id, payment.getId(), payment.getMerchant().getId(), type, payload);
+        jdbc.update("""
+            INSERT INTO webhook_delivery_jobs (event_id, subscription_id)
+            SELECT ?, id FROM webhook_subscriptions
+            WHERE merchant_id = ? AND active = TRUE
+            ON CONFLICT (event_id, subscription_id) DO NOTHING
+            """, id, payment.getMerchant().getId());
     }
 }
