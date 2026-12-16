@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/invite").hasAuthority("team.manage")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users").hasAuthority("team.read")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/bulk-delete", "/api/v1/merchant/users/bulk-block", "/api/v1/merchant/users/*/block", "/api/v1/merchant/users/*/ban", "/api/v1/merchant/users/*/unblock").hasAuthority("team.manage")
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").hasAuthority("JWT")
