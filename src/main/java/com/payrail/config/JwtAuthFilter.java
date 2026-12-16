@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -60,8 +60,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     return;
                 }
 
+                var authorities = new ArrayList<SimpleGrantedAuthority>();
+                authorities.add(new SimpleGrantedAuthority("JWT"));
+                jdbc.queryForList("""
+                    SELECT DISTINCT rp.permission_code
+                    FROM merchant_membership_roles mr
+                    JOIN merchant_role_permissions rp
+                      ON rp.merchant_id = mr.merchant_id AND rp.role_id = mr.role_id
+                    JOIN merchant_memberships mm
+                      ON mm.merchant_id = mr.merchant_id AND mm.user_id = mr.user_id
+                    JOIN merchants m ON m.id = mr.merchant_id
+                    WHERE m.merchant_ref = ? AND mr.user_id = ? AND mm.status = 'ACTIVE'
+                    """, String.class, merchantRef, userId)
+                    .forEach(permission -> authorities.add(new SimpleGrantedAuthority(permission)));
                 var authentication = new UsernamePasswordAuthenticationToken(
-                        merchantRef, null, List.of(new SimpleGrantedAuthority("JWT"))
+                        merchantRef, null, authorities
                 );
                 authentication.setDetails(userId);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
