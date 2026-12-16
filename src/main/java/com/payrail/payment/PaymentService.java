@@ -111,6 +111,11 @@ public class PaymentService {
         return paymentRepository.save(payment);
     }
 
+    public Payment findByRefAndMerchantOrThrow(String paymentRef, Merchant merchant) {
+        return paymentRepository.findByPaymentRefAndMerchantId(paymentRef, merchant.getId())
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND, "Payment not found."));
+    }
+
     public Payment findByRefOrThrow(String paymentRef) {
         return paymentRepository.findByPaymentRef(paymentRef)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND, "Payment not found."));
