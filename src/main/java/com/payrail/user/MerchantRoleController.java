@@ -40,7 +40,7 @@ public class MerchantRoleController {
         UUID merchant = owner(auth);
         if (request.name() == null || !request.name().matches("[A-Z][A-Z0-9_]{1,79}")
             || request.permissions() == null || request.permissions().isEmpty()
-            || request.permissions().contains(null)
+            || request.permissions().stream().anyMatch(java.util.Objects::isNull)
             || request.permissions().contains("merchant.manage")
             || !permissions().containsAll(request.permissions())
             || new HashSet<>(request.permissions()).size() != request.permissions().size()) throw invalid();
@@ -57,7 +57,7 @@ public class MerchantRoleController {
     public Map<String,Integer> assign(Authentication auth, @RequestBody AssignmentRequest request) {
         UUID merchant = owner(auth);
         if (request.roleId() == null || request.userIds() == null || request.userIds().isEmpty()
-            || request.userIds().size() > 100 || request.userIds().contains(null)
+            || request.userIds().size() > 100 || request.userIds().stream().anyMatch(java.util.Objects::isNull)
             || new HashSet<>(request.userIds()).size() != request.userIds().size()) throw invalid();
         if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM merchant_roles WHERE merchant_id = ? AND id = ? AND name <> 'OWNER')",Boolean.class,merchant,request.roleId()))) throw invalid();
         for (UUID target : request.userIds()) {
