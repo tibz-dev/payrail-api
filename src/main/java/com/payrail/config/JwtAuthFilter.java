@@ -41,9 +41,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String merchantRef = jwtTokenProvider.getMerchantRef(token);
 
                 UUID userId;
+                long credentialVersion;
                 try {
                     userId = jwtTokenProvider.getUserId(token);
-                } catch (IllegalArgumentException | NullPointerException e) {
+                    credentialVersion = jwtTokenProvider.getCredentialVersion(token);
+                } catch (RuntimeException e) {
                     response.sendError(401, "Invalid user identity");
                     return;
                 }
@@ -51,9 +53,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     SELECT EXISTS (
                         SELECT 1 FROM merchant_memberships mm
                         JOIN merchants m ON m.id = mm.merchant_id
+                        JOIN users u ON u.id = mm.user_id
                         WHERE m.merchant_ref = ? AND mm.user_id = ?
                         AND mm.status = 'ACTIVE' AND m.user_id = mm.user_id
                         AND mm.removed_at IS NULL
+                        AND u.credential_version = ? AND NOT u.password_change_required
                         AND NOT EXISTS (
                             SELECT 1 FROM membership_restrictions r
                             WHERE r.merchant_id = mm.merchant_id AND r.user_id = mm.user_id
@@ -61,7 +65,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                               AND (r.expires_at IS NULL OR r.expires_at > now())
                         )
                     )
-                    """, Boolean.class, merchantRef, userId);
+                    """, Boolean.class, merchantRef, userId, credentialVersion);
                 if (!Boolean.TRUE.equals(active)) {
                     response.sendError(401, "Inactive or unsupported membership");
                     return;
