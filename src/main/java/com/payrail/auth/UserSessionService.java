@@ -27,16 +27,20 @@ public class UserSessionService {
         String hash;
         try { hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(deviceIdentifier.toString().getBytes(StandardCharsets.UTF_8))); }
         catch(java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
-        var devices=jdbc.queryForList("""
+        int registered=jdbc.update("""
             INSERT INTO user_devices(merchant_id,user_id,identifier_hash,display_name) VALUES (?,?,?,?)
-            ON CONFLICT(merchant_id,user_id,identifier_hash) DO UPDATE SET last_seen_at=now()
-            WHERE user_devices.blocked_at IS NULL RETURNING id
-            """,UUID.class,merchant,user,hash,name);
+            ON CONFLICT(merchant_id,user_id,identifier_hash) DO NOTHING
+            """,merchant,user,hash,name);
+        var devices=jdbc.queryForList("""
+            UPDATE user_devices SET last_seen_at=now()
+            WHERE merchant_id=? AND user_id=? AND identifier_hash=? AND blocked_at IS NULL RETURNING id
+            """,UUID.class,merchant,user,hash);
         if(devices.size()!=1) throw new ApiException(ErrorCode.FORBIDDEN,HttpStatus.FORBIDDEN,"Device unavailable");
         UUID session=UUID.randomUUID();
         String token=tokens.generateToken(merchantRef,user,version,session);
         jdbc.update("INSERT INTO user_sessions(id,merchant_id,user_id,device_id,credential_version,expires_at) VALUES (?,?,?,?,?,?)",
             session,merchant,user,devices.get(0),version,java.sql.Timestamp.from(tokens.getExpiry(token)));
+        if(registered==1) jdbc.update("INSERT INTO user_notifications(merchant_id,user_id,event_type,title,message) VALUES (?,?,'security.new_device','New device registered','A new device was registered during sign-in to your workspace.')",merchant,user);
         return token;
     }
 }
