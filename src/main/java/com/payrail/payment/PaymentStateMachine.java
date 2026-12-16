@@ -5,6 +5,8 @@ import com.payrail.common.error.ErrorCode;
 import com.payrail.ledger.LedgerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +31,7 @@ public class PaymentStateMachine {
         this.ledgerService = ledgerService;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void transition(Payment payment, PaymentStatus target) {
         PaymentStatus current = payment.getStatus();
 
