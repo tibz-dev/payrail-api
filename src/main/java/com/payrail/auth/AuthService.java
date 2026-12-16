@@ -27,6 +27,10 @@ public class AuthService {
     @org.springframework.beans.factory.annotation.Value("${payrail.identity.team-access-enabled:false}")
     private boolean teamAccessEnabled;
     private final CredentialTokenIssuer issuer;
+    @org.springframework.beans.factory.annotation.Autowired
+    private UserSessionService sessions;
+    @org.springframework.beans.factory.annotation.Value("${payrail.identity.sessions-enabled:false}")
+    private boolean sessionsEnabled;
 
     public AuthService(UserRepository userRepository, MerchantRepository merchantRepository,
                        PasswordEncoder passwordEncoder, PublicIdGenerator idGenerator,
@@ -96,7 +100,10 @@ public class AuthService {
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                 "No eligible workspace or workspace selection required.");
         }
-        String token = jwtTokenProvider.generateToken(workspaces.get(0), user.getId(), ((Number) credentials.get(0).get("credential_version")).longValue());
+        long version=((Number) credentials.get(0).get("credential_version")).longValue();
+        String token = sessionsEnabled
+            ? sessions.issue(workspaces.get(0),user.getId(),version,request.deviceIdentifier(),request.deviceName())
+            : jwtTokenProvider.generateToken(workspaces.get(0),user.getId(),version);
         return new AuthResponse(token, jwtTokenProvider.getExpiry(token));
     }
 }
