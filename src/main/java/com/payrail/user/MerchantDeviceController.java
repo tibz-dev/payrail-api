@@ -48,7 +48,10 @@ public class MerchantDeviceController {
         if(target.equals(auth.getDetails())) throw new ApiException(ErrorCode.FORBIDDEN,HttpStatus.FORBIDDEN,"Owner devices cannot be blocked here");
         int changed=jdbc.update("UPDATE user_devices SET blocked_at=now(),blocked_by=?,block_reason=? WHERE merchant_id=? AND id=? AND blocked_at IS NULL",auth.getDetails(),request.reason().trim(),merchant,id);
         jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE merchant_id=? AND device_id=? AND revoked_at IS NULL",merchant,id);
-        if(changed==1) notifyUser(merchant,target,"security.device_blocked","Device blocked","A workspace owner blocked one of your registered devices.");
+        if(changed==1) {
+            audit(merchant,(UUID)auth.getDetails(),target,id,"security.device_blocked",request.reason().trim());
+            notifyUser(merchant,target,"security.device_blocked","Device blocked","A workspace owner blocked one of your registered devices.");
+        }
     }
 
     @PostMapping("/{id}/unblock")
@@ -59,7 +62,14 @@ public class MerchantDeviceController {
         var targets=jdbc.queryForList("SELECT user_id FROM user_devices WHERE merchant_id=? AND id=? FOR UPDATE",UUID.class,merchant,id);
         if(targets.size()!=1) throw missing();
         int changed=jdbc.update("UPDATE user_devices SET blocked_at=NULL,blocked_by=NULL,block_reason=NULL WHERE merchant_id=? AND id=? AND blocked_at IS NOT NULL",merchant,id);
-        if(changed==1) notifyUser(merchant,targets.get(0),"security.device_restored","Device restored","A workspace owner restored one of your registered devices. Sign in again to use it.");
+        if(changed==1) {
+            audit(merchant,(UUID)auth.getDetails(),targets.get(0),id,"security.device_restored",null);
+            notifyUser(merchant,targets.get(0),"security.device_restored","Device restored","A workspace owner restored one of your registered devices. Sign in again to use it.");
+        }
+    }
+
+    private void audit(UUID merchant,UUID actor,UUID target,UUID device,String event,String reason) {
+        jdbc.update("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type,resource_id,reason) VALUES (?,?,?,?,'DEVICE',?,?)",merchant,actor,target,event,device,reason);
     }
 
     private void notifyUser(UUID merchant,UUID user,String event,String title,String message) {
