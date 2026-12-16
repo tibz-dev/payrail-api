@@ -30,5 +30,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Initialize Maven wrapper
+        run: |
+          for attempt in 1 2 3; do
+            if bash mvnw --version; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          exit 1
       - name: Build and test
         run: bash mvnw -B verify
