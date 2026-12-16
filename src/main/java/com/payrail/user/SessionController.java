@@ -50,10 +50,15 @@ public class SessionController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(Authentication auth,@PathVariable UUID id) {
         int changed=jdbc.update("""
-            UPDATE user_sessions s SET revoked_at=COALESCE(s.revoked_at,now())
-            FROM merchants m WHERE m.id=s.merchant_id AND m.merchant_ref=? AND s.user_id=? AND s.id=?
+            UPDATE user_sessions s SET revoked_at=now()
+            FROM merchants m WHERE m.id=s.merchant_id AND m.merchant_ref=? AND s.user_id=? AND s.id=? AND s.revoked_at IS NULL
             """,auth.getName(),user(auth),id);
-        if(changed!=1) throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Session not found");
+        if(changed==0 && !Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS(SELECT 1 FROM user_sessions s JOIN merchants m ON m.id=s.merchant_id
+            WHERE m.merchant_ref=? AND s.user_id=? AND s.id=?)
+            """,Boolean.class,auth.getName(),user(auth),id)))
+            throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Session not found");
+        if(changed==1) notifyUser(auth,"security.session_revoked","Session revoked","One of your workspace sessions was revoked.");
     }
 
     @PostMapping("/sessions/revoke-all")
@@ -61,9 +66,17 @@ public class SessionController {
     public Map<String,Integer> revokeAll(Authentication auth) {
         UUID id=user(auth);
         jdbc.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE",UUID.class,id);
-        return Map.of("affected",jdbc.update("""
+        int changed=jdbc.update("""
             UPDATE user_sessions s SET revoked_at=now()
             FROM merchants m WHERE m.id=s.merchant_id AND m.merchant_ref=? AND s.user_id=? AND s.revoked_at IS NULL
-            """,auth.getName(),id));
+            """,auth.getName(),id);
+        if(changed>0) notifyUser(auth,"security.sessions_revoked","Sessions revoked","Your workspace sessions were revoked.");
+        return Map.of("affected",changed);
+    }
+    private void notifyUser(Authentication auth,String event,String title,String message) {
+        jdbc.update("""
+            INSERT INTO user_notifications(merchant_id,user_id,event_type,title,message)
+            SELECT id,?,?,?,? FROM merchants WHERE merchant_ref=?
+            """,user(auth),event,title,message,auth.getName());
     }
 }
