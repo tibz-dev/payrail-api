@@ -5,7 +5,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
+import com.payrail.common.error.ApiException;
+import com.payrail.common.error.ErrorCode;
 import org.springframework.http.HttpStatus;
 import java.util.List;
 import java.util.UUID;
@@ -24,20 +25,20 @@ public class CurrentUserController {
 
     @GetMapping("/api/v1/users/me")
     public Profile me(Authentication auth) {
-        if (!(auth.getDetails() instanceof UUID userId)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        if (auth == null || !(auth.getDetails() instanceof UUID userId)) {
+            throw new ApiException(ErrorCode.UNAUTHORIZED,HttpStatus.UNAUTHORIZED,"Authentication required");
         }
         var rows = jdbc.query("""
             SELECT u.email, m.merchant_ref, m.business_name
             FROM merchant_memberships mm
             JOIN users u ON u.id = mm.user_id
             JOIN merchants m ON m.id = mm.merchant_id
-            WHERE mm.user_id = ? AND m.merchant_ref = ? AND mm.status = 'ACTIVE'
+            WHERE mm.user_id = ? AND m.merchant_ref = ? AND mm.status = 'ACTIVE' AND mm.removed_at IS NULL
             """, (rs, n) -> new Profile(userId, rs.getString("email"),
                 new Workspace(rs.getString("merchant_ref"), rs.getString("business_name")),
                 List.of(), List.of()), userId, auth.getName());
         if (rows.size() != 1) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            throw new ApiException(ErrorCode.UNAUTHORIZED,HttpStatus.UNAUTHORIZED,"Authentication required");
         }
         var roles = jdbc.queryForList("""
             SELECT r.name FROM merchant_membership_roles mr
