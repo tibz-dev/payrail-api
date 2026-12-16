@@ -22,6 +22,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
 
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Value("${payrail.identity.team-access-enabled:false}")
+    private boolean teamAccessEnabled;
 
     public JwtAuthFilter(JwtTokenProvider jwtTokenProvider, JdbcTemplate jdbc) {
         this.jwtTokenProvider = jwtTokenProvider;
@@ -55,7 +57,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         JOIN merchants m ON m.id = mm.merchant_id
                         JOIN users u ON u.id = mm.user_id
                         WHERE m.merchant_ref = ? AND mm.user_id = ?
-                        AND mm.status = 'ACTIVE' AND m.user_id = mm.user_id
+                        AND mm.status = 'ACTIVE' AND (m.user_id = mm.user_id OR ?)
                         AND mm.removed_at IS NULL
                         AND u.credential_version = ? AND NOT u.password_change_required
                         AND NOT EXISTS (
@@ -65,7 +67,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                               AND (r.expires_at IS NULL OR r.expires_at > now())
                         )
                     )
-                    """, Boolean.class, merchantRef, userId, credentialVersion);
+                    """, Boolean.class, merchantRef, userId, teamAccessEnabled, credentialVersion);
                 if (!Boolean.TRUE.equals(active)) {
                     response.sendError(401, "Inactive or unsupported membership");
                     return;
