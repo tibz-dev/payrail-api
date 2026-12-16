@@ -24,6 +24,8 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final MerchantIdentityInitializer identityInitializer;
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Value("${payrail.identity.team-access-enabled:false}")
+    private boolean teamAccessEnabled;
     private final CredentialTokenIssuer issuer;
 
     public AuthService(UserRepository userRepository, MerchantRepository merchantRepository,
@@ -79,14 +81,14 @@ public class AuthService {
         var workspaces = jdbc.queryForList("""
             SELECT m.merchant_ref FROM merchant_memberships mm
             JOIN merchants m ON m.id = mm.merchant_id
-            WHERE mm.user_id = ? AND mm.status = 'ACTIVE' AND mm.removed_at IS NULL AND m.user_id = mm.user_id
+            WHERE mm.user_id = ? AND mm.status = 'ACTIVE' AND mm.removed_at IS NULL AND (m.user_id = mm.user_id OR ?)
               AND NOT EXISTS (
                 SELECT 1 FROM membership_restrictions r
                 WHERE r.merchant_id = mm.merchant_id AND r.user_id = mm.user_id
                   AND r.revoked_at IS NULL AND (r.expires_at IS NULL OR r.expires_at > now())
               )
             ORDER BY m.merchant_ref
-            """, String.class, user.getId());
+            """, String.class, user.getId(), teamAccessEnabled);
         if (request.merchantRef() != null) {
             workspaces = workspaces.stream().filter(request.merchantRef()::equals).toList();
         }
