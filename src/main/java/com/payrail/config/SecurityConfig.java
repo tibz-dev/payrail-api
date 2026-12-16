@@ -2,6 +2,7 @@ package com.payrail.config;
 
 import com.payrail.apikey.ApiKeyService;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -35,11 +36,35 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/v1/merchant/**").hasAuthority("JWT")
-                        .requestMatchers("/api/v1/payments", "/api/v1/payments/**").hasAnyAuthority("JWT", "API_KEY")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/*/request-password-reset").hasAuthority("team.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/invite").hasAuthority("team.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/roles", "/api/v1/merchant/roles/permissions", "/api/v1/merchant/roles/*").hasAuthority("roles.read")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/merchant/roles/*").hasAuthority("roles.manage")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/merchant/roles/*").hasAuthority("roles.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/roles", "/api/v1/merchant/roles/assign").hasAuthority("roles.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/audit-logs", "/api/v1/merchant/audit-logs/*").hasAuthority("audit.read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users").hasAuthority("team.read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/devices").hasAuthority("merchant.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/devices/*/block", "/api/v1/merchant/devices/*/unblock").hasAuthority("merchant.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/bulk-delete", "/api/v1/merchant/users/bulk-block", "/api/v1/merchant/users/*/block", "/api/v1/merchant/users/*/ban", "/api/v1/merchant/users/*/unblock").hasAuthority("team.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users/me/change-password").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me", "/api/v1/users/me/devices", "/api/v1/users/me/sessions").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/me/sessions/*").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users/me/sessions/revoke-all").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/notifications", "/api/v1/notifications/unread-count").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/notifications/*/read").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/notifications/read-all").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/api-keys").hasAuthority("api_keys.read")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/api-keys").hasAuthority("api_keys.manage")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/merchant/api-keys/*").hasAuthority("api_keys.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/webhooks/deliveries", "/api/v1/merchant/webhooks/deliveries/*/attempts").hasAuthority("webhooks.read")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/webhooks/deliveries/*/replay").hasAuthority("webhooks.manage")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payments/*").hasAnyAuthority("payments.read", "API_KEY")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payments").hasAnyAuthority("payments.create", "API_KEY")
+                        .requestMatchers("/api/v1/merchant/**", "/api/v1/payments", "/api/v1/payments/**").denyAll()
                         .requestMatchers("/internal/mock-provider/**").denyAll()
                         .requestMatchers("/api/v1/auth/**", "/api/v1/checkout/**").permitAll()
-                        .anyRequest().authenticated())
+                        .anyRequest().denyAll())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(new ApiKeyAuthFilter(apiKeyService), JwtAuthFilter.class)
                 .build();

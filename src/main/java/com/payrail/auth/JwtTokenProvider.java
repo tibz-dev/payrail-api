@@ -24,12 +24,19 @@ public class JwtTokenProvider {
         this.expiryMinutes = expiryMinutes;
     }
 
-    public String generateToken(String merchantRef) {
+    public String generateToken(String merchantRef, java.util.UUID userId, long credentialVersion) {
+        return generateToken(merchantRef,userId,credentialVersion,null);
+    }
+
+    public String generateToken(String merchantRef, java.util.UUID userId, long credentialVersion, java.util.UUID sessionId) {
         Instant now = Instant.now();
         Instant expiry = now.plus(expiryMinutes, ChronoUnit.MINUTES);
 
         return Jwts.builder()
                 .subject(merchantRef)
+                .claim("uid", userId.toString())
+                .claim("cv", credentialVersion)
+                .claim("sid", sessionId == null ? null : sessionId.toString())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(key)
@@ -44,6 +51,21 @@ public class JwtTokenProvider {
     public String getMerchantRef(String token) {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload().getSubject();
+    }
+
+    public java.util.UUID getUserId(String token) {
+        return java.util.UUID.fromString(Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload().get("uid", String.class));
+    }
+
+    public long getCredentialVersion(String token) {
+        return Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload().get("cv", Long.class);
+    }
+
+    public java.util.UUID getSessionId(String token) {
+        String sid=Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().get("sid",String.class);
+        return sid==null ? null : java.util.UUID.fromString(sid);
     }
 
     public boolean isValid(String token) {
