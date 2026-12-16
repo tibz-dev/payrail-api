@@ -24,6 +24,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Value("${payrail.identity.team-access-enabled:false}")
     private boolean teamAccessEnabled;
+    @org.springframework.beans.factory.annotation.Value("${payrail.identity.sessions-enabled:false}")
+    private boolean sessionsEnabled;
 
     public JwtAuthFilter(JwtTokenProvider jwtTokenProvider, JdbcTemplate jdbc) {
         this.jwtTokenProvider = jwtTokenProvider;
@@ -71,6 +73,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 if (!Boolean.TRUE.equals(active)) {
                     response.sendError(401, "Inactive or unsupported membership");
                     return;
+                }
+
+                UUID sid;
+                try { sid=jwtTokenProvider.getSessionId(token); }
+                catch(RuntimeException e) { response.sendError(401,"Invalid session"); return; }
+                if (sessionsEnabled || sid != null) {
+                    if (sid == null || !Boolean.TRUE.equals(jdbc.queryForObject("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM user_sessions s
+                            JOIN user_devices d ON d.id=s.device_id AND d.merchant_id=s.merchant_id AND d.user_id=s.user_id
+                            JOIN merchants m ON m.id=s.merchant_id
+                            WHERE s.id=? AND m.merchant_ref=? AND s.user_id=? AND s.credential_version=?
+                            AND s.revoked_at IS NULL AND s.expires_at>now() AND d.blocked_at IS NULL
+                        )
+                        """,Boolean.class,sid,merchantRef,userId,credentialVersion))) {
+                        response.sendError(401,"Inactive session");
+                        return;
+                    }
                 }
 
                 var authorities = new ArrayList<SimpleGrantedAuthority>();
