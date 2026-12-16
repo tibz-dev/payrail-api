@@ -24,12 +24,13 @@ public class JwtTokenProvider {
         this.expiryMinutes = expiryMinutes;
     }
 
-    public String generateToken(String merchantRef) {
+    public String generateToken(String merchantRef, java.util.UUID userId) {
         Instant now = Instant.now();
         Instant expiry = now.plus(expiryMinutes, ChronoUnit.MINUTES);
 
         return Jwts.builder()
                 .subject(merchantRef)
+                .claim("uid", userId.toString())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(key)
@@ -44,6 +45,11 @@ public class JwtTokenProvider {
     public String getMerchantRef(String token) {
         return Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload().getSubject();
+    }
+
+    public java.util.UUID getUserId(String token) {
+        return java.util.UUID.fromString(Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload().get("uid", String.class));
     }
 
     public boolean isValid(String token) {
