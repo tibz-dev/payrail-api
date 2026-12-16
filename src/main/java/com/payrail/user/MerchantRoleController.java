@@ -49,6 +49,7 @@ public class MerchantRoleController {
         for (String permission : request.permissions()) {
             jdbc.update("INSERT INTO merchant_role_permissions (merchant_id,role_id,permission_code) VALUES (?,?,?)", merchant,id,permission);
         }
+        audit(merchant,auth,null,id,"role.created");
         return Map.of("id",id);
     }
 
@@ -67,6 +68,7 @@ public class MerchantRoleController {
         for (UUID target : request.userIds()) {
             jdbc.update("DELETE FROM merchant_membership_roles WHERE merchant_id = ? AND user_id = ?",merchant,target);
             jdbc.update("INSERT INTO merchant_membership_roles (merchant_id,user_id,role_id) VALUES (?,?,?)",merchant,target,request.roleId());
+            audit(merchant,auth,target,request.roleId(),"role.assigned");
             jdbc.update("INSERT INTO user_notifications (merchant_id,user_id,event_type,title,message) VALUES (?,?,?,?,?)",merchant,target,"membership.role_changed","Role updated","Your workspace role has changed.");
         }
         return Map.of("affected",request.userIds().size());
@@ -99,6 +101,7 @@ public class MerchantRoleController {
         jdbc.update("UPDATE merchant_roles SET name=? WHERE merchant_id=? AND id=?",request.name(),merchant,id);
         jdbc.update("DELETE FROM merchant_role_permissions WHERE merchant_id=? AND role_id=?",merchant,id);
         for(String permission:request.permissions()) jdbc.update("INSERT INTO merchant_role_permissions(merchant_id,role_id,permission_code) VALUES (?,?,?)",merchant,id,permission);
+        audit(merchant,auth,null,id,"role.updated");
         jdbc.update("""
             INSERT INTO user_notifications(merchant_id,user_id,event_type,title,message)
             SELECT merchant_id,user_id,'membership.role_changed','Role updated','Your workspace role permissions have changed.'
@@ -118,6 +121,11 @@ public class MerchantRoleController {
             throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.CONFLICT,"Role has invitation history");
         jdbc.update("DELETE FROM merchant_role_permissions WHERE merchant_id=? AND role_id=?",merchant,id);
         jdbc.update("DELETE FROM merchant_roles WHERE merchant_id=? AND id=?",merchant,id);
+        audit(merchant,auth,null,id,"role.deleted");
+    }
+
+    private void audit(UUID merchant,Authentication auth,UUID target,UUID role,String event) {
+        jdbc.update("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type,resource_id) VALUES (?,?,?,?,'ROLE',?)",merchant,auth.getDetails(),target,event,role);
     }
 
     private void requireCustom(UUID merchant,UUID id) {
