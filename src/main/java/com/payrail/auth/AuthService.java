@@ -21,15 +21,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final PublicIdGenerator idGenerator;
     private final JwtTokenProvider jwtTokenProvider;
+    private final MerchantIdentityInitializer identityInitializer;
 
     public AuthService(UserRepository userRepository, MerchantRepository merchantRepository,
                        PasswordEncoder passwordEncoder, PublicIdGenerator idGenerator,
-                       JwtTokenProvider jwtTokenProvider) {
+                       JwtTokenProvider jwtTokenProvider, MerchantIdentityInitializer identityInitializer) {
         this.userRepository = userRepository;
         this.merchantRepository = merchantRepository;
         this.passwordEncoder = passwordEncoder;
         this.idGenerator = idGenerator;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.identityInitializer = identityInitializer;
     }
 
     @Transactional
@@ -44,7 +46,8 @@ public class AuthService {
 
         String merchantRef = idGenerator.generate("mch_");
         Merchant merchant = new Merchant(merchantRef, user, request.businessName(), request.contactName());
-        merchantRepository.save(merchant);
+        merchantRepository.saveAndFlush(merchant);
+        identityInitializer.initialize(merchant.getId(), user.getId());
 
         return new RegisterResponse(merchantRef, user.getEmail(), merchant.getCreatedAt());
     }
