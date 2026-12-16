@@ -24,10 +24,11 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final MerchantIdentityInitializer identityInitializer;
     private final JdbcTemplate jdbc;
+    private final CredentialTokenIssuer issuer;
 
     public AuthService(UserRepository userRepository, MerchantRepository merchantRepository,
                        PasswordEncoder passwordEncoder, PublicIdGenerator idGenerator,
-                       JwtTokenProvider jwtTokenProvider, MerchantIdentityInitializer identityInitializer, JdbcTemplate jdbc) {
+                       JwtTokenProvider jwtTokenProvider, MerchantIdentityInitializer identityInitializer, JdbcTemplate jdbc, CredentialTokenIssuer issuer) {
         this.userRepository = userRepository;
         this.merchantRepository = merchantRepository;
         this.passwordEncoder = passwordEncoder;
@@ -35,22 +36,29 @@ public class AuthService {
         this.jwtTokenProvider = jwtTokenProvider;
         this.identityInitializer = identityInitializer;
         this.jdbc = jdbc;
+        this.issuer = issuer;
     }
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        String email = request.email().trim().toLowerCase(java.util.Locale.ROOT);
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM users WHERE lower(email) = ?)",Boolean.class,email))) {
             throw new ApiException(ErrorCode.EMAIL_ALREADY_EXISTS, HttpStatus.CONFLICT,
                     "An account with this email already exists.");
         }
 
-        User user = new User(request.email(), passwordEncoder.encode(request.password()));
+        if (request.password().length() < 12 || request.password().isBlank() || request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(ErrorCode.WEAK_PASSWORD,HttpStatus.BAD_REQUEST,"Password must contain at least 12 characters and at most 72 UTF-8 bytes");
+        }
+        User user = new User(email, passwordEncoder.encode(request.password()));
         userRepository.save(user);
 
         String merchantRef = idGenerator.generate("mch_");
         Merchant merchant = new Merchant(merchantRef, user, request.businessName(), request.contactName());
         merchantRepository.saveAndFlush(merchant);
         identityInitializer.initialize(merchant.getId(), user.getId());
+        jdbc.update("UPDATE users SET password_change_required = true WHERE id = ?",user.getId());
+        issuer.issue(user.getId(),0L,true);
 
         return new RegisterResponse(merchantRef, user.getEmail(), merchant.getCreatedAt());
     }
@@ -71,7 +79,7 @@ public class AuthService {
         var workspaces = jdbc.queryForList("""
             SELECT m.merchant_ref FROM merchant_memberships mm
             JOIN merchants m ON m.id = mm.merchant_id
-            WHERE mm.user_id = ? AND mm.status = 'ACTIVE' AND mm.removed_at IS NULL
+            WHERE mm.user_id = ? AND mm.status = 'ACTIVE' AND mm.removed_at IS NULL AND m.user_id = mm.user_id
               AND NOT EXISTS (
                 SELECT 1 FROM membership_restrictions r
                 WHERE r.merchant_id = mm.merchant_id AND r.user_id = mm.user_id
