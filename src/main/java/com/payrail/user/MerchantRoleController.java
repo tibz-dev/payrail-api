@@ -72,6 +72,58 @@ public class MerchantRoleController {
         return Map.of("affected",request.userIds().size());
     }
 
+
+    @GetMapping("/{id}")
+    @Transactional(readOnly=true)
+    public Map<String,Object> detail(Authentication auth,@PathVariable UUID id) {
+        var rows=jdbc.queryForList("SELECT r.id,r.name,r.system_role,r.merchant_id FROM merchant_roles r JOIN merchants m ON m.id=r.merchant_id WHERE m.merchant_ref=? AND r.id=?",auth.getName(),id);
+        if(rows.size()!=1) throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Role not found");
+        var row=rows.get(0);
+        return Map.of("id",id,"name",row.get("name"),"system_role",row.get("system_role"),"permissions",
+            jdbc.queryForList("SELECT permission_code FROM merchant_role_permissions WHERE merchant_id=? AND role_id=? ORDER BY permission_code",String.class,row.get("merchant_id"),id));
+    }
+
+    @PatchMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void edit(Authentication auth,@PathVariable UUID id,@RequestBody RoleRequest request) {
+        UUID merchant=owner(auth);
+        requireCustom(merchant,id);
+        if(request.name()==null || !request.name().matches("[A-Z][A-Z0-9_]{1,79}")
+            || request.permissions()==null || request.permissions().isEmpty()
+            || request.permissions().stream().anyMatch(java.util.Objects::isNull)
+            || request.permissions().contains("merchant.manage")
+            || !permissions().containsAll(request.permissions())
+            || new HashSet<>(request.permissions()).size()!=request.permissions().size()) throw invalid();
+        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM merchant_roles WHERE merchant_id=? AND name=? AND id<>?)",Boolean.class,merchant,request.name(),id))) throw invalid();
+        jdbc.update("UPDATE merchant_roles SET name=? WHERE merchant_id=? AND id=?",request.name(),merchant,id);
+        jdbc.update("DELETE FROM merchant_role_permissions WHERE merchant_id=? AND role_id=?",merchant,id);
+        for(String permission:request.permissions()) jdbc.update("INSERT INTO merchant_role_permissions(merchant_id,role_id,permission_code) VALUES (?,?,?)",merchant,id,permission);
+        jdbc.update("""
+            INSERT INTO user_notifications(merchant_id,user_id,event_type,title,message)
+            SELECT merchant_id,user_id,'membership.role_changed','Role updated','Your workspace role permissions have changed.'
+            FROM merchant_membership_roles WHERE merchant_id=? AND role_id=?
+            """,merchant,id);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(Authentication auth,@PathVariable UUID id) {
+        UUID merchant=owner(auth);
+        requireCustom(merchant,id);
+        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM merchant_membership_roles WHERE merchant_id=? AND role_id=?)",Boolean.class,merchant,id)))
+            throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.CONFLICT,"Reassign members before deleting this role");
+        if(Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM merchant_invitations WHERE merchant_id=? AND role_id=?)",Boolean.class,merchant,id)))
+            throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.CONFLICT,"Role has invitation history");
+        jdbc.update("DELETE FROM merchant_role_permissions WHERE merchant_id=? AND role_id=?",merchant,id);
+        jdbc.update("DELETE FROM merchant_roles WHERE merchant_id=? AND id=?",merchant,id);
+    }
+
+    private void requireCustom(UUID merchant,UUID id) {
+        if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM merchant_roles WHERE merchant_id=? AND id=? AND NOT system_role)",Boolean.class,merchant,id))) throw invalid();
+    }
+
     private UUID owner(Authentication auth) {
         if (!(auth.getDetails() instanceof UUID actor)) throw invalid();
         var ids = jdbc.queryForList("SELECT id FROM merchants WHERE merchant_ref = ? AND user_id = ? FOR UPDATE",UUID.class,auth.getName(),actor);
