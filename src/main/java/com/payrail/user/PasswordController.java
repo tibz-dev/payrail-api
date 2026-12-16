@@ -28,7 +28,7 @@ public class PasswordController {
     public void change(Authentication auth, @RequestBody ChangeRequest request) {
         if (!(auth.getDetails() instanceof UUID user)) throw new ApiException(ErrorCode.UNAUTHORIZED,HttpStatus.UNAUTHORIZED,"Authentication required");
         if (request.currentPassword() == null || request.currentPassword().getBytes(StandardCharsets.UTF_8).length > 72 ||
-            request.newPassword() == null || request.newPassword().length() < 12 ||
+            request.newPassword() == null || request.newPassword().isBlank() || request.newPassword().length() < 12 ||
             request.newPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Invalid password length");
         }
@@ -40,6 +40,7 @@ public class PasswordController {
             throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Choose a different password");
         }
         jdbc.update("UPDATE users SET password_hash = ?, credential_version = credential_version + 1, password_changed_at = now(), updated_at = now(), password_change_required = false WHERE id = ?",encoder.encode(request.newPassword()),user);
+        jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE user_id=? AND revoked_at IS NULL",user);
         jdbc.update("UPDATE user_credential_tokens SET revoked_at = now() WHERE user_id = ? AND consumed_at IS NULL AND revoked_at IS NULL",user);
         jdbc.update("""
             INSERT INTO user_notifications (merchant_id,user_id,event_type,title,message)
