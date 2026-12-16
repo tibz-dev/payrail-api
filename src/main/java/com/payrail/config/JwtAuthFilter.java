@@ -53,6 +53,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         JOIN merchants m ON m.id = mm.merchant_id
                         WHERE m.merchant_ref = ? AND mm.user_id = ?
                         AND mm.status = 'ACTIVE' AND m.user_id = mm.user_id
+                        AND mm.removed_at IS NULL
+                        AND NOT EXISTS (
+                            SELECT 1 FROM membership_restrictions r
+                            WHERE r.merchant_id = mm.merchant_id AND r.user_id = mm.user_id
+                              AND r.revoked_at IS NULL
+                              AND (r.expires_at IS NULL OR r.expires_at > now())
+                        )
                     )
                     """, Boolean.class, merchantRef, userId);
                 if (!Boolean.TRUE.equals(active)) {
