@@ -8,7 +8,7 @@ import com.payrail.merchant.Merchant;
 import com.payrail.payment.dto.CreatePaymentRequest;
 import com.payrail.payment.dto.PaymentResponse;
 import com.payrail.provider.PaymentProvider;
-import org.springframework.dao.DataIntegrityViolationException;
+import com.payrail.merchant.MerchantRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +27,7 @@ public class PaymentService {
             "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
     private final PaymentRepository paymentRepository;
+    private final MerchantRepository merchantRepository;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
     private final PublicIdGenerator idGenerator;
     private final RequestHasher requestHasher;
@@ -34,10 +35,12 @@ public class PaymentService {
     private final PaymentStateMachine paymentStateMachine;
 
     public PaymentService(PaymentRepository paymentRepository,
+                          MerchantRepository merchantRepository,
                           IdempotencyKeyRepository idempotencyKeyRepository,
                           PublicIdGenerator idGenerator,
                           RequestHasher requestHasher, PaymentProvider paymentProvider, PaymentStateMachine paymentStateMachine) {
         this.paymentRepository = paymentRepository;
+        this.merchantRepository = merchantRepository;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
         this.idGenerator = idGenerator;
         this.requestHasher = requestHasher;
@@ -60,9 +63,16 @@ public class PaymentService {
                     "Unsupported currency: " + request.currency());
         }
 
+        if (idempotencyKey != null && (idempotencyKey.isBlank() || idempotencyKey.length() > 255)) {
+            throw new ApiException(ErrorCode.VALIDATION_ERROR, HttpStatus.BAD_REQUEST,
+                    "Idempotency-Key must contain 1 to 255 characters.");
+        }
+
         String requestHash = requestHasher.hash(request.toString());
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+            merchant = merchantRepository.lockById(merchant.getId())
+                    .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND, "Merchant not found."));
             var existing = idempotencyKeyRepository.findByMerchantIdAndIdempotencyKey(merchant.getId(), idempotencyKey);
 
             if (existing.isPresent()) {
@@ -78,23 +88,7 @@ public class PaymentService {
         Payment payment = buildAndSavePayment(merchant, request);
 
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-            try {
-                idempotencyKeyRepository.save(new IdempotencyKeyEntity(merchant, idempotencyKey, requestHash, payment));
-            } catch (DataIntegrityViolationException e) {
-                // Lost a race: another request with the same key committed first.
-                // Discard our payment attempt's key row (payment itself is harmless — just unreferenced)
-                // and defer to whichever row won.
-                var winner = idempotencyKeyRepository
-                        .findByMerchantIdAndIdempotencyKey(merchant.getId(), idempotencyKey)
-                        .orElseThrow(() -> new ApiException(ErrorCode.INTERNAL_ERROR, HttpStatus.INTERNAL_SERVER_ERROR,
-                                "Idempotency conflict could not be resolved."));
-
-                if (!winner.getRequestHash().equals(requestHash)) {
-                    throw new ApiException(ErrorCode.IDEMPOTENCY_KEY_CONFLICT, HttpStatus.CONFLICT,
-                            "This idempotency key was already used with a different request body.");
-                }
-                return new PaymentCreationResult(winner.getPayment(), true);
-            }
+            idempotencyKeyRepository.save(new IdempotencyKeyEntity(merchant, idempotencyKey, requestHash, payment));
         }
 
         return new PaymentCreationResult(payment, false);
