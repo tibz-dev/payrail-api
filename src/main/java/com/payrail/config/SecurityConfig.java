@@ -1,5 +1,6 @@
 package com.payrail.config;
 
+import com.payrail.apikey.ApiKeyService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,7 +28,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, ApiKeyService apiKeyService) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -35,11 +36,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/merchant/**").hasAuthority("JWT")
-                        .requestMatchers("/api/v1/merchant/**", "/api/v1/payments/**").hasAuthority("JWT")
-                        .requestMatchers("/internal/mock-provider/**").permitAll()
+                        .requestMatchers("/api/v1/payments", "/api/v1/payments/**").hasAnyAuthority("JWT", "API_KEY")
+                        .requestMatchers("/internal/mock-provider/**").denyAll()
                         .requestMatchers("/api/v1/auth/**", "/api/v1/checkout/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new ApiKeyAuthFilter(apiKeyService), JwtAuthFilter.class)
                 .build();
     }
 }

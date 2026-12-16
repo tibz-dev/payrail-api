@@ -3,8 +3,11 @@ package com.payrail.payment;
 import com.payrail.common.error.ApiException;
 import com.payrail.common.error.ErrorCode;
 import com.payrail.ledger.LedgerService;
+import com.payrail.webhook.PaymentEventOutbox;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import java.util.Map;
 import java.util.Set;
@@ -23,12 +26,15 @@ public class PaymentStateMachine {
 
     private final PaymentEventRepository paymentEventRepository;
     private final LedgerService ledgerService;
+    private final PaymentEventOutbox outbox;
 
-    public PaymentStateMachine(PaymentEventRepository paymentEventRepository, LedgerService ledgerService) {
+    public PaymentStateMachine(PaymentEventRepository paymentEventRepository, LedgerService ledgerService, PaymentEventOutbox outbox) {
         this.paymentEventRepository = paymentEventRepository;
         this.ledgerService = ledgerService;
+        this.outbox = outbox;
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void transition(Payment payment, PaymentStatus target) {
         PaymentStatus current = payment.getStatus();
 
@@ -44,6 +50,6 @@ public class PaymentStateMachine {
             ledgerService.postPaymentSuccess(payment);
         }
 
-        //TODO: Webhook dispatch hooks in here next step.
+        outbox.append(payment, target);
     }
 }

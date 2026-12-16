@@ -25,6 +25,7 @@ public class CheckoutService {
         this.paymentService = paymentService;
     }
 
+    @Transactional(readOnly = true)
     public CheckoutViewResponse getCheckoutView(String paymentRef) {
         Payment payment = findPayableOrThrow(paymentRef, false);
 
@@ -41,15 +42,18 @@ public class CheckoutService {
 
     @Transactional
     public Payment pay(String paymentRef, String method) {
+        if (!List.of("BANK", "QR").contains(method)) {
+            throw new ApiException(ErrorCode.VALIDATION_ERROR, HttpStatus.BAD_REQUEST, "Unsupported payment method.");
+        }
         Payment payment = findPayableOrThrow(paymentRef, true);
         return paymentService.initiatePayment(payment, method);
     }
 
     private Payment findPayableOrThrow(String paymentRef, boolean enforcePayable) {
-        Payment payment = paymentRepository.findByPaymentRef(paymentRef)
+        Payment payment = (enforcePayable ? paymentRepository.lockByRef(paymentRef) : paymentRepository.findByPaymentRef(paymentRef))
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, HttpStatus.NOT_FOUND, "Payment not found."));
 
-        if (payment.getExpiresAt().isBefore(Instant.now()) && payment.getStatus() == PaymentStatus.PENDING) {
+        if (!payment.getExpiresAt().isAfter(Instant.now()) && payment.getStatus() == PaymentStatus.PENDING) {
             throw new ApiException(ErrorCode.PAYMENT_EXPIRED, HttpStatus.GONE, "This payment has expired.");
         }
 

@@ -75,9 +75,14 @@ public class ApiKeyService {
         apiKey.setRevokedAt(Instant.now());
     }
 
-    /** Used later by ApiKeyAuthFilter to resolve a raw key from a request header. */
+    @Transactional(readOnly = true)
+    public String resolveMerchantRef(String rawKey) {
+        return resolveMerchant(rawKey).getMerchantRef();
+    }
+
+    /** Resolve an active API key within a transaction. */
     public Merchant resolveMerchant(String rawKey) {
-        if (!rawKey.startsWith(PREFIX)) {
+        if (rawKey == null || !rawKey.matches("pk_test_[A-Za-z0-9]{32}")) {
             throw new ApiException(ErrorCode.UNAUTHORIZED, HttpStatus.UNAUTHORIZED, "Invalid API key.");
         }
         List<ApiKey> candidates = apiKeyRepository.findByKeyPrefixAndStatus(PREFIX, ApiKeyStatus.ACTIVE);

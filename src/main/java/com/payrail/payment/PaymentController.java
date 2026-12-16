@@ -42,8 +42,9 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PaymentResponse> get(@PathVariable String id) {
-        Payment payment = paymentService.findByRefOrThrow(id);
+    public ResponseEntity<PaymentResponse> get(Authentication authentication, @PathVariable String id) {
+        var merchant = resolveMerchant(authentication);
+        Payment payment = paymentService.findByRefAndMerchantOrThrow(id, merchant);
         return ResponseEntity.ok(paymentService.toResponse(payment));
     }
 
