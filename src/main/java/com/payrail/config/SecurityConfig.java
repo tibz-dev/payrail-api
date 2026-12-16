@@ -41,6 +41,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/roles", "/api/v1/merchant/roles/assign").hasAuthority("roles.manage")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users").hasAuthority("team.read")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/bulk-delete", "/api/v1/merchant/users/bulk-block", "/api/v1/merchant/users/*/block", "/api/v1/merchant/users/*/ban", "/api/v1/merchant/users/*/unblock").hasAuthority("team.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/users/me/change-password").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/api-keys").hasAuthority("api_keys.read")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/api-keys").hasAuthority("api_keys.manage")
