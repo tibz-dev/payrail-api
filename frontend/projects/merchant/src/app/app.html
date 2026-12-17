@@ -1,1 +1,6 @@
 <router-outlet />
+@if (loading() > 0) {
+  <div class="api-loading" role="status" aria-label="Loading">
+    <mat-spinner diameter="28" aria-hidden="true" />
+  </div>
+}
