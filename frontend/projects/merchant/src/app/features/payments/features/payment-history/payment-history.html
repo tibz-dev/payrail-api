@@ -1,0 +1,9 @@
+<section><h2>Payment history</h2>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading history" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load history" actionLabel="Retry" (action)="retry()" />}
+@else {
+@if(!state().page.items.length){<payrail-feedback-state kind="empty" title="No recorded events" />}
+<ol>@for(event of state().page.items;track event.id){<li><time>{{event.createdAt | date:'medium'}}</time><div>@if(event.fromStatus;as previous){<payrail-payment-status [status]="previous" /> <span>→</span> }<payrail-payment-status [status]="event.toStatus" /></div></li>}</ol>
+<payrail-paginator [total]="state().page.total" [pageIndex]="query().pageIndex" [pageSize]="query().pageSize" (pageChange)="paginate($event)" />
+}
+</section>
