@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from 'shared-core';
 export const routes: Routes = [
+  { path: 'verify-email', loadComponent: () => import('./features/auth/verify-email/verify-email').then(m => m.VerifyEmail) },
   { path: 'forgot-password', data: { activation: false }, loadComponent: () => import('./features/auth/recovery-request/recovery-request').then(m => m.RecoveryRequest) },
   { path: 'resend-activation', data: { activation: true }, loadComponent: () => import('./features/auth/recovery-request/recovery-request').then(m => m.RecoveryRequest) },
   { path: 'reset-password', data: { activation: false }, loadComponent: () => import('./features/auth/recovery-complete/recovery-complete').then(m => m.RecoveryComplete) },
