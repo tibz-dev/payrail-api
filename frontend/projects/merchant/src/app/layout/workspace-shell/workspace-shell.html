@@ -6,6 +6,7 @@
     @if (profile()?.permissions?.includes('payments.read')) { <a mat-list-item routerLink="/payments" routerLinkActive="active" (click)="mobileOpen.set(false)">Payments</a> }
       @if (profile()?.permissions?.includes('team.read')) { <a mat-list-item routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Users</a> }
     @if (profile()?.permissions?.includes('merchant.manage')) { <a mat-list-item routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Devices</a> }
+    <a mat-list-item routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">My account</a>
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>
