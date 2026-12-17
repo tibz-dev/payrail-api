@@ -11,6 +11,10 @@
     "isolatedModules": true,
     "experimentalDecorators": true,
     "importHelpers": true,
+    "paths": {
+      "shared-core": ["./dist/shared-core"],
+      "shared-ui": ["./dist/shared-ui"]
+    },
     "target": "ES2022",
     "module": "preserve"
   },
@@ -26,6 +30,18 @@
     },
     {
       "path": "./projects/merchant/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/shared-core/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/shared-core/tsconfig.spec.json"
     }
   ]
 }
