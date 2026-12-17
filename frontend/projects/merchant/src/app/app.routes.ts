@@ -8,6 +8,7 @@ export const routes: Routes = [
   { path: 'register', loadComponent: () => import('./features/auth/register/register').then(m => m.Register) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then(m => m.Login) },
   { path: '', canActivate: [authGuard], loadComponent: () => import('./layout/workspace-shell/workspace-shell').then(m => m.WorkspaceShell), children: [
+    { path: 'users', loadChildren: () => import('./features/users/users.routes').then(m => m.USER_ROUTES) },
     { path: 'payments', loadChildren: () => import('./features/payments/payments.routes').then(m => m.PAYMENT_ROUTES) },
     { path: 'overview', loadComponent: () => import('./features/overview/overview').then(m => m.Overview) },
   ] },
