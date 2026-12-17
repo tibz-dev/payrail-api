@@ -110,6 +110,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         merchantRef, null, authorities
                 );
                 authentication.setDetails(userId);
+                if (sid != null) request.setAttribute("payrail.currentSessionId", sid);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }
