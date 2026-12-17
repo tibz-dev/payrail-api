@@ -10,11 +10,7 @@
           <input matInput type="email" autocomplete="username" formControlName="email" required>
           <mat-error>Enter a valid email address.</mat-error>
         </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
-          <input matInput type="password" autocomplete="current-password" formControlName="password" required>
-          <mat-error>Password is required.</mat-error>
-        </mat-form-field>
+        <payrail-password-field [control]="form.controls.password" />
         <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
       </form>
       <a mat-button routerLink="/forgot-password">Forgot password?</a>
