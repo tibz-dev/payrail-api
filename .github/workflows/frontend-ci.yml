@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npx ng build shared-core
       - run: npx ng build shared-ui
-      - run: npx ng build merchant
+      - run: npx ng build merchant --configuration production
       - run: npx ng test merchant --watch=false
       - run: npx ng test shared-ui --watch=false
       - run: npx ng test shared-core --watch=false
