@@ -1,0 +1,5 @@
+<section><a [routerLink]="['/devices',id(),'sessions']">Back to sessions</a><h1>Session details</h1>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading session" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load session" actionLabel="Retry" (action)="retry()" />}
+@else if(state().item;as item){<dl><dt>Session ID</dt><dd>{{item.id}}</dd><dt>Device ID</dt><dd>{{item.device_id}}</dd><dt>User ID</dt><dd>{{item.user_id}}</dd><dt>Status</dt><dd><payrail-session-status [status]="item.status" /></dd><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Expires</dt><dd>{{item.expires_at|date:'medium'}}</dd><dt>Revoked at</dt><dd>{{item.revoked_at?(item.revoked_at|date:'medium'):'Not revoked'}}</dd></dl><p>Session status is a snapshot, not a guarantee of current authorization.</p>}
+</section>
