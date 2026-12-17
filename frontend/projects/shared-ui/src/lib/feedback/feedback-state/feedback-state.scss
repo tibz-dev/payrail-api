@@ -1,0 +1,11 @@
+.feedback {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--payrail-space-md, 1rem);
+  padding: var(--payrail-space-xl, 2rem);
+  color: var(--mat-sys-on-surface);
+}
+h2, p { margin: 0; }
+h2 { font: var(--mat-sys-title-large); }
+p { color: var(--mat-sys-on-surface-variant); }
