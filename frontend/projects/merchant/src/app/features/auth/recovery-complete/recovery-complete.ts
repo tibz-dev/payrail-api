@@ -1,3 +1,4 @@
+import { PasswordField } from 'shared-ui';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -5,14 +6,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { RecoveryApi } from '../data-access/recovery.api';
 import { payrailPassword } from '../data-access/password.validator';
 @Component({
   selector: 'payrail-recovery-complete',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatCardModule],
+  imports: [PasswordField, ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule],
   templateUrl: './recovery-complete.html',
   styleUrl: './recovery-complete.scss',
 })
