@@ -1,0 +1,13 @@
+<main><mat-card appearance="outlined"><mat-card-content>
+<h1>{{ activation ? 'Resend activation' : 'Forgot password' }}</h1>
+@if (complete()) {
+  <p role="status">If an eligible account exists, instructions may be sent to its email address.</p>
+} @else {
+  <form (ngSubmit)="submit()">
+    <mat-form-field appearance="outline"><mat-label>Email address</mat-label><input matInput type="email" autocomplete="email" [formControl]="email" required><mat-error>Enter a valid email address.</mat-error></mat-form-field>
+    @if (error()) { <p role="alert">Unable to submit the request. Try again later.</p> }
+    <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Submitting…' : 'Send instructions' }}</button>
+  </form>
+}
+<a mat-button routerLink="/login">Back to sign in</a>
+</mat-card-content></mat-card></main>
