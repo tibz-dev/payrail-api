@@ -1,3 +1,5 @@
+import { PaymentAmount } from '../../ui/payment-amount/payment-amount';
+import { PaymentStatusBadge } from '../../ui/payment-status/payment-status';
 import { Component, inject, DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -11,7 +13,7 @@ import { Paginator, FeedbackState } from 'shared-ui';
 import { PAGE_SIZES, PageSize } from 'shared-core';
 import { PaymentsStore } from '../../data-access/payments.store';
 import { PAYMENT_STATUSES, PaymentStatus } from '../../data-access/payments.models';
-@Component({ selector: 'payrail-payment-list', imports: [DatePipe, ReactiveFormsModule, RouterLink, MatTableModule, MatButtonModule, Paginator, FeedbackState], providers: [PaymentsStore], templateUrl: './payment-list.html', styleUrl: './payment-list.scss' })
+@Component({ selector: 'payrail-payment-list', imports: [PaymentAmount, PaymentStatusBadge, DatePipe, ReactiveFormsModule, RouterLink, MatTableModule, MatButtonModule, Paginator, FeedbackState], providers: [PaymentsStore], templateUrl: './payment-list.html', styleUrl: './payment-list.scss' })
 export class PaymentList {
   readonly store = inject(PaymentsStore);
   readonly search = new FormControl('', { nonNullable: true });
