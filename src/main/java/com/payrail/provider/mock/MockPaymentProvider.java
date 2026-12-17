@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@Profile({"default", "dev", "test"})
+@Profile({"default", "dev", "test", "sandbox"})
 public class MockPaymentProvider implements PaymentProvider {
 
     // In-memory only — MVP scope, no persistence needed for simulated provider state.
