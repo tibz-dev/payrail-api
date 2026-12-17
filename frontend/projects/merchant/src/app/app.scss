@@ -1,0 +1,11 @@
+.api-loading {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 1000;
+  padding: .75rem;
+  border-radius: 50%;
+  background: var(--mat-sys-surface);
+  box-shadow: 0 2px 8px #0003;
+  pointer-events: none;
+}
