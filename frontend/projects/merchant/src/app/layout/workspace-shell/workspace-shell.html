@@ -7,6 +7,7 @@
       @if (profile()?.permissions?.includes('team.read')) { <a mat-list-item routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Users</a> }
     @if (profile()?.permissions?.includes('merchant.manage')) { <a mat-list-item routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Devices</a> }
     <a mat-list-item routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">My account</a>
+    @if(profile()?.permissions?.includes('audit.read')){<a mat-list-item routerLink="/audit-logs" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Audit logs</a>}
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>
