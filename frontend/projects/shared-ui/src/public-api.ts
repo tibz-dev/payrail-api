@@ -11,3 +11,5 @@ export * from './lib/services/notification.service';
 export * from './lib/feedback/feedback-state/feedback-state';
 
 export * from './lib/pagination/paginator/paginator';
+
+export * from './lib/forms/password-field/password-field';
