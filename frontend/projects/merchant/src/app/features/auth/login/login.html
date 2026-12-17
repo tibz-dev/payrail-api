@@ -17,6 +17,7 @@
         </mat-form-field>
         <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
       </form>
+      <a mat-button routerLink="/register">Create an account</a>
     </mat-card-content>
   </mat-card>
 </main>
