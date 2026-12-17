@@ -1,0 +1,22 @@
+{
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npx ng build shared-core && npx ng build shared-ui && npx ng build merchant --configuration production",
+  "outputDirectory": "dist/merchant/browser",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://payrail-api-lmyf.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/|.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
