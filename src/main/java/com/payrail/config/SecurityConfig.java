@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users/*/restrictions").hasAuthority("audit.read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users", "/api/v1/merchant/users/*").hasAuthority("team.read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/devices", "/api/v1/merchant/devices/*", "/api/v1/merchant/devices/*/sessions", "/api/v1/merchant/devices/*/sessions/*").hasAuthority("merchant.manage")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/devices/*/block", "/api/v1/merchant/devices/*/unblock").hasAuthority("merchant.manage")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/merchant/devices/*/block", "/api/v1/merchant/devices/*/unblock", "/api/v1/merchant/devices/*/sessions/*/revoke").hasAuthority("merchant.manage")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/users/bulk-delete", "/api/v1/merchant/users/bulk-block", "/api/v1/merchant/users/*/block", "/api/v1/merchant/users/*/ban", "/api/v1/merchant/users/*/unblock").hasAuthority("team.manage")
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/me/change-password").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me", "/api/v1/users/me/devices", "/api/v1/users/me/sessions").hasAuthority("JWT")
