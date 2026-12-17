@@ -25,7 +25,7 @@ class IdentityMigrationUpgradeTest {
                 s.execute("RESET search_path");
             }
             var flyway=Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema)
-                .locations("classpath:db/migration").target("16").load();
+                .locations("classpath:db/migration").target("18").load();
             flyway.migrate();
             flyway.validate();
             try(var c=dataSource.getConnection(); var s=c.createStatement()) {

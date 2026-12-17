@@ -1,0 +1,10 @@
+<section class="feedback" [attr.role]="kind() === 'error' ? 'alert' : 'status'">
+  @if (kind() === 'loading') {
+    <mat-spinner diameter="40" [attr.aria-label]="title()"></mat-spinner>
+  }
+  <h2>{{ title() }}</h2>
+  @if (message()) { <p>{{ message() }}</p> }
+  @if (kind() !== 'loading' && actionLabel()) {
+    <button mat-stroked-button (click)="action.emit()">{{ actionLabel() }}</button>
+  }
+</section>

@@ -1,0 +1,14 @@
+<main><mat-card appearance="outlined"><mat-card-content>
+<h1>{{ activation ? 'Activate account' : 'Reset password' }}</h1>
+@if (complete()) { <p role="status">Credentials updated. You can now sign in.</p> }
+@else if (!validLink) { <p role="alert">Invalid recovery link. Request a new link.</p> }
+@else {
+<form (ngSubmit)="submit()">
+<payrail-password-field [control]="password" label="New password" autocomplete="new-password" hint="Use a different password with at least 12 characters." />
+@if (error()) { <p role="alert">Unable to update credentials. Check the link or request a new one.</p> }
+<button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Updating…' : 'Update password' }}</button>
+</form>
+}
+<a mat-button routerLink="/login">Back to sign in</a>
+<a mat-button [routerLink]="activation ? '/resend-activation' : '/forgot-password'">Request a new link</a>
+</mat-card-content></mat-card></main>

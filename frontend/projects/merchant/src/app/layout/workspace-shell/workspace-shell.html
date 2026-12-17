@@ -1,0 +1,22 @@
+<mat-sidenav-container>
+  <mat-sidenav [mode]="compact() ? 'over' : 'side'" [opened]="!compact() || mobileOpen()" (openedChange)="mobileOpen.set($event)" aria-label="Workspace navigation">
+    <div class="brand">PayRail <small>Sandbox</small></div>
+    <mat-nav-list>
+      <a mat-list-item routerLink="/overview" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Overview</a>
+    @if (profile()?.permissions?.includes('payments.read')) { <a mat-list-item routerLink="/payments" routerLinkActive="active" (click)="mobileOpen.set(false)">Payments</a> }
+      @if (profile()?.permissions?.includes('team.read')) { <a mat-list-item routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Users</a> }
+    @if (profile()?.permissions?.includes('merchant.manage')) { <a mat-list-item routerLink="/devices" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Devices</a> }
+    <a mat-list-item routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">My account</a>
+    @if(profile()?.permissions?.includes('audit.read')){<a mat-list-item routerLink="/audit-logs" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">Audit logs</a>}
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar>
+      @if (compact()) { <button mat-button (click)="mobileOpen.set(!mobileOpen())" aria-label="Toggle navigation" [attr.aria-expanded]="mobileOpen()">Menu</button> }
+      <span class="workspace">{{ profile()?.workspace?.businessName }}</span>
+      <payrail-notification-bell />
+      <button mat-button (click)="signOut()">Sign out</button>
+    </mat-toolbar>
+    <main><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

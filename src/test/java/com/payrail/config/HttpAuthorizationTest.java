@@ -20,6 +20,13 @@ class HttpAuthorizationTest {
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
+    @Test void healthIsPublic() throws Exception {
+        mvc.perform(get("/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
+    }
+    @Test void newReadEndpointsRequireAuthentication() throws Exception {
+        for(String path: new String[]{"/api/v1/merchant/audit-logs/page","/api/v1/notifications/page","/api/v1/users/me/devices/page","/api/v1/users/me/sessions/page","/api/v1/users/me/sessions/current"})
+            mvc.perform(get(path)).andExpect(status().isForbidden());
+    }
     @Test void anonymousProfileDenied() throws Exception {
         mvc.perform(get("/api/v1/users/me")).andExpect(status().isForbidden());
     }

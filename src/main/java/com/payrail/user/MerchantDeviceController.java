@@ -35,6 +35,73 @@ public class MerchantDeviceController {
             """,owner(auth));
     }
 
+    public record Page(List<Map<String,Object>> items,long total) {}
+    private static final String FIELDS="SELECT id,user_id,display_name,created_at,last_seen_at,blocked_at,block_reason";
+    @GetMapping("/page")
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Page page(Authentication auth,@RequestParam(required=false) UUID userId,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="25") int limit) {
+        UUID merchant=owner(auth);
+        if(offset<0||offset>100000||limit<1||limit>100) throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Invalid pagination");
+        String where=" FROM user_devices WHERE merchant_id=?";
+        var args=new java.util.ArrayList<Object>();args.add(merchant);
+        if(userId!=null){where+=" AND user_id=?";args.add(userId);}
+        Long total=jdbc.queryForObject("SELECT count(*)"+where,Long.class,args.toArray());
+        args.add(limit);args.add(offset);
+        return new Page(jdbc.queryForList(FIELDS+where+" ORDER BY last_seen_at DESC,id DESC LIMIT ? OFFSET ?",args.toArray()),total==null?0:total);
+    }
+    @GetMapping("/{id}")
+    @Transactional
+    public Map<String,Object> details(Authentication auth,@PathVariable UUID id){
+        var rows=jdbc.queryForList(FIELDS+" FROM user_devices WHERE merchant_id=? AND id=?",owner(auth),id);
+        if(rows.isEmpty())throw missing();
+        return rows.get(0);
+    }
+
+    private static final String SESSION_FIELDS="""
+        SELECT s.id,s.device_id,s.user_id,s.created_at,s.expires_at,s.revoked_at,
+        CASE WHEN s.revoked_at IS NOT NULL THEN 'REVOKED'
+             WHEN s.expires_at<=now() THEN 'EXPIRED'
+             WHEN d.blocked_at IS NOT NULL OR s.credential_version<>u.credential_version THEN 'INVALIDATED'
+             ELSE 'UNEXPIRED' END AS status
+        """;
+    private static final String SESSION_FROM="""
+        FROM user_sessions s JOIN user_devices d ON d.id=s.device_id AND d.merchant_id=s.merchant_id AND d.user_id=s.user_id
+        JOIN users u ON u.id=s.user_id WHERE s.merchant_id=? AND s.device_id=?
+        """;
+    @GetMapping("/{id}/sessions")
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Page sessions(Authentication auth,@PathVariable UUID id,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="25") int limit){
+        UUID merchant=owner(auth);
+        if(offset<0||offset>100000||limit<1||limit>100)throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Invalid pagination");
+        if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM user_devices WHERE merchant_id=? AND id=?)",Boolean.class,merchant,id)))throw missing();
+        Long total=jdbc.queryForObject("SELECT count(*) "+SESSION_FROM,Long.class,merchant,id);
+        return new Page(jdbc.queryForList(SESSION_FIELDS+SESSION_FROM+" ORDER BY s.created_at DESC,s.id DESC LIMIT ? OFFSET ?",merchant,id,limit,offset),total==null?0:total);
+    }
+    @GetMapping("/{id}/sessions/{sessionId}")
+    @Transactional
+    public Map<String,Object> sessionDetails(Authentication auth,@PathVariable UUID id,@PathVariable UUID sessionId){
+        var rows=jdbc.queryForList(SESSION_FIELDS+SESSION_FROM+" AND s.id=?",owner(auth),id,sessionId);
+        if(rows.isEmpty())throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Session not found");
+        return rows.get(0);
+    }
+
+    @PostMapping("/{id}/sessions/{sessionId}/revoke")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revokeSession(Authentication auth,@PathVariable UUID id,@PathVariable UUID sessionId,@RequestBody BlockRequest request){
+        UUID merchant=owner(auth);
+        if(request.reason()==null||request.reason().isBlank()||request.reason().length()>500)
+            throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Revocation reason required");
+        var targets=jdbc.queryForList("SELECT user_id FROM user_sessions WHERE merchant_id=? AND device_id=? AND id=? FOR UPDATE",UUID.class,merchant,id,sessionId);
+        if(targets.isEmpty())throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Session not found");
+        if(targets.get(0).equals(auth.getDetails()))throw new ApiException(ErrorCode.FORBIDDEN,HttpStatus.FORBIDDEN,"Use personal session management");
+        int changed=jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE merchant_id=? AND device_id=? AND id=? AND revoked_at IS NULL AND expires_at>now()",merchant,id,sessionId);
+        if(changed==1){
+            jdbc.update("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type,resource_id,reason) VALUES (?,?,?,'security.session_revoked','SESSION',?,?)",merchant,auth.getDetails(),targets.get(0),sessionId,request.reason().trim());
+            notifyUser(merchant,targets.get(0),"security.session_revoked","Session revoked","A workspace owner revoked one of your sessions.");
+        }
+    }
+
     @PostMapping("/{id}/block")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)

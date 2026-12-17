@@ -1,0 +1,12 @@
+<section><a routerLink="/users">Back to users</a><h1>Invite user</h1>
+@if(created();as id){<p role="status">User created. Activation is required before sign-in. Email delivery depends on workspace email configuration.</p><a [routerLink]="['/users',id]">View user details</a>}
+@else if(loading()){<payrail-feedback-state kind="loading" title="Loading roles" />}
+@else if(loadError()){<payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="loadRoles()" />}
+@else if(!roles().length){<payrail-feedback-state kind="empty" title="No assignable roles" />}
+@else{<form [formGroup]="form" (ngSubmit)="submit()">
+<mat-form-field><mat-label>Email address</mat-label><input matInput type="email" formControlName="email" maxlength="255" autocomplete="email"><mat-error>Enter a valid email address.</mat-error></mat-form-field>
+<mat-form-field><mat-label>Workspace role</mat-label><mat-select formControlName="roleId">@for(role of roles();track role.id){<mat-option [value]="role.id">{{role.name}}</mat-option>}</mat-select><mat-error>Select a role.</mat-error></mat-form-field>
+<p>The selected role determines the user's workspace access. Existing accounts cannot be invited through this form.</p>
+@if(error()){<p role="alert">Unable to create invitation. Check the email, role and workspace configuration.</p>}
+<button mat-flat-button type="submit" [disabled]="busy()||form.invalid">{{busy()?'Creating…':'Create invitation'}}</button></form>}
+</section>

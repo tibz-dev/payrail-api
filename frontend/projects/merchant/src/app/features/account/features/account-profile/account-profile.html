@@ -1,0 +1,1 @@
+<section><h1>My account</h1>@if(profile();as p){<dl><dt>Email</dt><dd>{{p.email}}</dd><dt>User ID</dt><dd>{{p.userId}}</dd><dt>Workspace</dt><dd>{{p.workspace.businessName}}</dd><dt>Roles</dt><dd>{{p.roles.join(', ')}}</dd></dl>}<a routerLink="/account/security">Security settings</a></section>

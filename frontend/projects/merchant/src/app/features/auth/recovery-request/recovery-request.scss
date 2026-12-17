@@ -1,0 +1,4 @@
+main { min-height: 100dvh; display: grid; place-items: center; padding: var(--payrail-space-lg); box-sizing: border-box; }
+mat-card { width: min(100%, 30rem); }
+form { display: grid; gap: var(--payrail-space-md); margin-block: var(--payrail-space-lg); }
+[role='alert'] { color: var(--mat-sys-error); }

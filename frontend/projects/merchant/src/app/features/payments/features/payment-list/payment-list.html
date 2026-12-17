@@ -1,0 +1,10 @@
+<section><h1>Payments</h1>
+<payrail-payment-filters [search]="search" [query]="store.query()" (statusChange)="filter($event)" (sortChange)="sort($event)" />
+@if (store.loading()) { <payrail-feedback-state kind="loading" title="Loading payments" /> }
+@else if (store.error()) { <payrail-feedback-state kind="error" title="Unable to load payments" actionLabel="Retry" (action)="store.retry()" /> }
+@else {
+<payrail-payment-table [items]="store.page().items" />
+@if (!store.page().items.length) { <payrail-feedback-state kind="empty" title="No payments found" /> }
+<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />
+}
+</section>

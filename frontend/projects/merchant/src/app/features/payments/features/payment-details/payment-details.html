@@ -1,0 +1,8 @@
+<section><a routerLink="/payments" queryParamsHandling="preserve">Back to payments</a><h1>Payment details</h1>
+@if (state().loading) { <payrail-feedback-state kind="loading" title="Loading payment" /> }
+@else if (state().error) { <payrail-feedback-state kind="error" title="Payment unavailable" message="The payment could not be loaded." /> }
+@else if (state().item; as item) {
+<dl><dt>Payment ID</dt><dd>{{ item.id }}</dd><dt>Reference</dt><dd>{{ item.reference }}</dd><dt>Status</dt><dd><payrail-payment-status [status]="item.status" /></dd><dt>Amount</dt><dd><payrail-payment-amount [minor]="item.amount" [currency]="item.currency" /></dd><dt>Created</dt><dd>{{ item.createdAt | date:'medium' }}</dd><dt>Expires</dt><dd>{{ item.expiresAt | date:'medium' }}</dd></dl>
+<payrail-payment-history [paymentId]="item.id" />
+}
+</section>

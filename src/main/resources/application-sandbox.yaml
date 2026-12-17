@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: false
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+payrail:
+  jwt:
+    secret: ${JWT_SECRET}

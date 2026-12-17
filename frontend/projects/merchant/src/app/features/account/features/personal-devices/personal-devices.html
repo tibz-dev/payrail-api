@@ -1,0 +1,5 @@
+<section><a routerLink="/account/security">Back to security settings</a><h1>Your devices</h1><p>Records in your current workspace.</p>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading devices" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load devices" actionLabel="Retry" (action)="retry()" />}
+@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/account','devices',item.id]">{{item.display_name}}</a><p>{{item.blocked_at?'Blocked':'Unblocked'}} · Last seen: {{item.last_seen_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No devices found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+</section>

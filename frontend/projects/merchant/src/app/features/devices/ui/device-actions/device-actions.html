@@ -1,0 +1,1 @@
+<section><h2>Device access</h2>@if(blocked()){<button mat-stroked-button [disabled]="busy()" (click)="action.emit('restore')">Restore device</button>}@else if(canBlock()){<button mat-stroked-button [disabled]="busy()" (click)="action.emit('block')">Block device</button>}@else{<p>Owner devices cannot be blocked here.</p>}</section>

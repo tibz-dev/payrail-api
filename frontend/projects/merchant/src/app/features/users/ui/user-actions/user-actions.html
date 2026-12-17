@@ -1,0 +1,6 @@
+<section><h2>Account management</h2><div class="actions">
+@if(user().restricted){<button mat-stroked-button [disabled]="busy()" (click)="action.emit('unblock')">Restore access</button>}
+@else{<button mat-stroked-button [disabled]="busy()" (click)="action.emit('block')">Block access</button><button mat-stroked-button [disabled]="busy()" (click)="action.emit('ban')">Ban user</button>}
+<button mat-stroked-button [disabled]="busy()||user().status!=='ACTIVE'" (click)="action.emit('request-password-reset')">Request password reset</button>
+<button mat-stroked-button [disabled]="busy()" (click)="action.emit('remove')">Remove from workspace</button>
+</div></section>

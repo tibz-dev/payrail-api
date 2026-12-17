@@ -1,0 +1,5 @@
+.login { min-height: 100dvh; display: grid; place-items: center; padding: var(--payrail-space-lg); box-sizing: border-box; }
+mat-card { width: min(100%, 28rem); }
+mat-card-content { padding-top: var(--payrail-space-lg); }
+form { display: grid; gap: var(--payrail-space-md); margin-top: var(--payrail-space-lg); }
+h1 { font: var(--mat-sys-headline-medium); }

@@ -1,0 +1,8 @@
+mat-sidenav-container { min-height: 100dvh; }
+mat-sidenav { width: 15rem; border-inline-end: 1px solid var(--mat-sys-outline-variant); }
+.brand { padding: var(--payrail-space-lg); font: var(--mat-sys-title-large); }
+.brand small { display: block; font: var(--mat-sys-label-medium); color: var(--mat-sys-on-surface-variant); }
+mat-toolbar { gap: var(--payrail-space-sm); border-bottom: 1px solid var(--mat-sys-outline-variant); }
+.workspace { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.active { background: var(--mat-sys-secondary-container); }
+main { min-width: 0; }

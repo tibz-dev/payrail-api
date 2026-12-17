@@ -1,0 +1,21 @@
+<main class="login">
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>PayRail</mat-card-title><mat-card-subtitle>Sandbox merchant workspace</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      <h1>Welcome back</h1>
+      <p>Sign in to your merchant workspace.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>Email address</mat-label>
+          <input matInput type="email" autocomplete="username" formControlName="email" required>
+          <mat-error>Enter a valid email address.</mat-error>
+        </mat-form-field>
+        <payrail-password-field [control]="form.controls.password" />
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+      </form>
+      <a mat-button routerLink="/forgot-password">Forgot password?</a>
+      <a mat-button routerLink="/resend-activation">Resend activation</a>
+      <a mat-button routerLink="/register">Create an account</a>
+    </mat-card-content>
+  </mat-card>
+</main>
