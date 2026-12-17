@@ -1,0 +1,21 @@
+<main class="verification">
+  <mat-card appearance="outlined">
+    <mat-card-header><mat-card-title>PayRail</mat-card-title></mat-card-header>
+    <mat-card-content>
+      @if (complete()) {
+        <h1>Email verified</h1>
+        <p role="status">Sign in with your original registration password.</p>
+      } @else {
+        <h1>Verify your email</h1>
+        @if (validLink) {
+          <button mat-flat-button (click)="verify()" [disabled]="busy()">{{ busy() ? 'Loading...' : 'Verify email' }}</button>
+          @if (error()) { <p role="alert">Verification could not be completed. Retry or request a new link.</p> }
+        } @else {
+          <p role="alert">Open your verification email or request a new link.</p>
+        }
+        <a mat-button routerLink="/resend-activation">Request a new link</a>
+      }
+      <a mat-button routerLink="/login">Sign in</a>
+    </mat-card-content>
+  </mat-card>
+</main>
