@@ -1,0 +1,5 @@
+<section><a [routerLink]="['/devices',id()]">Back to device</a><h1>Device sessions</h1><p>Unexpired does not mean currently online or authorized.</p>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading sessions" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load sessions" actionLabel="Retry" (action)="retry()" />}
+@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/devices',id(),'sessions',item.id]">{{item.id}}</a><payrail-session-status [status]="item.status" /><p>Created: {{item.created_at|date:'medium'}} · Expires: {{item.expires_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No sessions found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+</section>
