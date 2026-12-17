@@ -35,6 +35,28 @@ public class MerchantDeviceController {
             """,owner(auth));
     }
 
+    public record Page(List<Map<String,Object>> items,long total) {}
+    private static final String FIELDS="SELECT id,user_id,display_name,created_at,last_seen_at,blocked_at,block_reason";
+    @GetMapping("/page")
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public Page page(Authentication auth,@RequestParam(required=false) UUID userId,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="25") int limit) {
+        UUID merchant=owner(auth);
+        if(offset<0||offset>100000||limit<1||limit>100) throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Invalid pagination");
+        String where=" FROM user_devices WHERE merchant_id=?";
+        var args=new java.util.ArrayList<Object>();args.add(merchant);
+        if(userId!=null){where+=" AND user_id=?";args.add(userId);}
+        Long total=jdbc.queryForObject("SELECT count(*)"+where,Long.class,args.toArray());
+        args.add(limit);args.add(offset);
+        return new Page(jdbc.queryForList(FIELDS+where+" ORDER BY last_seen_at DESC,id DESC LIMIT ? OFFSET ?",args.toArray()),total==null?0:total);
+    }
+    @GetMapping("/{id}")
+    @Transactional
+    public Map<String,Object> details(Authentication auth,@PathVariable UUID id){
+        var rows=jdbc.queryForList(FIELDS+" FROM user_devices WHERE merchant_id=? AND id=?",owner(auth),id);
+        if(rows.isEmpty())throw missing();
+        return rows.get(0);
+    }
+
     @PostMapping("/{id}/block")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
