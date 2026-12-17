@@ -11,7 +11,7 @@
           <mat-form-field appearance="outline"><mat-label>Business name</mat-label><input matInput formControlName="businessName" autocomplete="organization" required></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Contact name</mat-label><input matInput formControlName="contactName" autocomplete="name" required></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput type="email" formControlName="email" autocomplete="email" required></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Password</mat-label><input matInput type="password" formControlName="password" autocomplete="new-password" required><mat-hint>At least 12 characters, maximum 72 UTF-8 bytes.</mat-hint><mat-error>Enter a valid password.</mat-error></mat-form-field>
+          <payrail-password-field [control]="form.controls.password" autocomplete="new-password" hint="At least 12 characters, maximum 72 UTF-8 bytes." />
           @if (error()) { <p role="alert">{{ error() }}</p> }
           <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Creating workspace…' : 'Create workspace' }}</button>
         </form>
