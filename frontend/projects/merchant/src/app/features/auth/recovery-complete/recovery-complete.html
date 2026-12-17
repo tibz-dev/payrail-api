@@ -4,7 +4,7 @@
 @else if (!validLink) { <p role="alert">Invalid recovery link. Request a new link.</p> }
 @else {
 <form (ngSubmit)="submit()">
-<mat-form-field appearance="outline"><mat-label>New password</mat-label><input matInput type="password" autocomplete="new-password" [formControl]="password" required><mat-hint>Use a different password with at least 12 characters.</mat-hint><mat-error>Enter a valid password.</mat-error></mat-form-field>
+<payrail-password-field [control]="password" label="New password" autocomplete="new-password" hint="Use a different password with at least 12 characters." />
 @if (error()) { <p role="alert">Unable to update credentials. Check the link or request a new one.</p> }
 <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Updating…' : 'Update password' }}</button>
 </form>
