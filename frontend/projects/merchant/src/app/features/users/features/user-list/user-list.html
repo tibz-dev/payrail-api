@@ -1,0 +1,9 @@
+<section><h1>Users</h1><div class="filters">
+<mat-form-field><mat-label>Search email</mat-label><input matInput [formControl]="search" maxlength="100"></mat-form-field>
+<mat-form-field><mat-label>Membership status</mat-label><mat-select [value]="store.query().status" (selectionChange)="status($event.value)"><mat-option value="">All</mat-option><mat-option value="ACTIVE">Active</mat-option><mat-option value="DISABLED">Disabled</mat-option></mat-select></mat-form-field>
+<mat-form-field><mat-label>Restrictions</mat-label><mat-select [value]="store.query().restriction" (selectionChange)="restriction($event.value)"><mat-option value="all">All</mat-option><mat-option value="restricted">Restricted</mat-option><mat-option value="unrestricted">Unrestricted</mat-option></mat-select></mat-form-field>
+</div>
+@if(store.loading()){<payrail-feedback-state kind="loading" title="Loading users" />}
+@else if(store.error()){<payrail-feedback-state kind="error" title="Unable to load users" actionLabel="Retry" (action)="store.retry()" />}
+@else{<payrail-user-table [items]="store.page().items" /> @if(!store.page().items.length){<payrail-feedback-state kind="empty" title="No users found" />}<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />}
+</section>
