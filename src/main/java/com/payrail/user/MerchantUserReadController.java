@@ -59,4 +59,22 @@ public class MerchantUserReadController {
             """,String.class,auth.getName(),id);
         return new Details(users.get(0),roles);
     }
+
+    public record Restriction(UUID id,String kind,String reason,java.time.Instant createdAt,java.time.Instant expiresAt,java.time.Instant revokedAt,UUID revokedBy,UUID actorUserId,String status) {}
+    public record RestrictionPage(List<Restriction> items,long total) {}
+    private static java.time.Instant instant(java.sql.ResultSet rs,String name) throws java.sql.SQLException {
+        var value=rs.getTimestamp(name);return value==null?null:value.toInstant();
+    }
+    @GetMapping("/{id}/restrictions")
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public RestrictionPage restrictions(Authentication auth,@PathVariable UUID id,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="25") int limit){
+        if(offset<0||offset>100000||limit<1||limit>100)throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Invalid pagination");
+        var members=jdbc.queryForList("SELECT mm.merchant_id "+FROM+" AND u.id=?",UUID.class,auth.getName(),id);
+        if(members.isEmpty())throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Membership not found");
+        UUID merchant=members.get(0);
+        String where=" FROM membership_restrictions WHERE merchant_id=? AND user_id=?";
+        Long total=jdbc.queryForObject("SELECT count(*)"+where,Long.class,merchant,id);
+        var items=jdbc.query("SELECT *, CASE WHEN revoked_at IS NOT NULL THEN 'REVOKED' WHEN expires_at<=now() THEN 'EXPIRED' ELSE 'ACTIVE' END AS restriction_status"+where+" ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?",(rs,row)->new Restriction(rs.getObject("id",UUID.class),rs.getString("kind"),rs.getString("reason"),instant(rs,"created_at"),instant(rs,"expires_at"),instant(rs,"revoked_at"),rs.getObject("revoked_by",UUID.class),rs.getObject("actor_user_id",UUID.class),rs.getString("restriction_status")),merchant,id,limit,offset);
+        return new RestrictionPage(items,total==null?0:total);
+    }
 }
