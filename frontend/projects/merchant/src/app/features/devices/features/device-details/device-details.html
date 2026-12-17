@@ -1,0 +1,5 @@
+<section><a routerLink="/devices">Back to devices</a><h1>Device details</h1>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading device" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load device" actionLabel="Retry" (action)="retry()" />}
+@else if(state().item;as item){<h2>{{item.display_name}}</h2><dl><dt>Device ID</dt><dd>{{item.id}}</dd><dt>User ID</dt><dd>{{item.user_id}}</dd><dt>Registered</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Last seen</dt><dd>{{item.last_seen_at|date:'medium'}}</dd><dt>Status</dt><dd>{{item.blocked_at?'Blocked':'Unblocked'}}</dd><dt>Blocked at</dt><dd>{{item.blocked_at?(item.blocked_at|date:'medium'):'Not blocked'}}</dd><dt>Reason</dt><dd>{{item.block_reason||'None'}}</dd></dl><a [routerLink]="['/devices']" [queryParams]="{userId:item.user_id}">View devices for this user</a>}
+</section>
