@@ -7,13 +7,7 @@
 @if (store.loading()) { <payrail-feedback-state kind="loading" title="Loading payments" /> }
 @else if (store.error()) { <payrail-feedback-state kind="error" title="Unable to load payments" actionLabel="Retry" (action)="store.retry()" /> }
 @else {
-<div class="table-wrap"><table mat-table [dataSource]="store.page().items">
-<ng-container matColumnDef="reference"><th mat-header-cell *matHeaderCellDef>Reference</th><td mat-cell *matCellDef="let item"><a [routerLink]="['/payments', item.paymentRef]">{{ item.reference }}</a></td></ng-container>
-<ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount</th><td mat-cell *matCellDef="let item"><payrail-payment-amount [minor]="item.amountMinor" [currency]="item.currency" /></td></ng-container>
-<ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let item"><payrail-payment-status [status]="item.status" /></td></ng-container>
-<ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Created</th><td mat-cell *matCellDef="let item">{{ item.createdAt | date:'medium' }}</td></ng-container>
-<tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr>
-</table></div>
+<payrail-payment-table [items]="store.page().items" />
 @if (!store.page().items.length) { <payrail-feedback-state kind="empty" title="No payments found" /> }
 <payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />
 }
