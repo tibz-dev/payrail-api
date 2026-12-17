@@ -7,7 +7,8 @@ import { UserDetailsStore } from '../../data-access/user-details.store';
 import { SessionStore } from 'shared-core';
 import { UserActions } from '../../ui/user-actions/user-actions';
 import { UserActionsApi,UserAction } from '../../data-access/user-actions.api';
-@Component({selector:'payrail-user-details',imports:[RouterLink,FeedbackState,UserActions],providers:[UserDetailsStore],templateUrl:'./user-details.html',styleUrl:'./user-details.scss'})
+import { UserRoleAssignment } from '../user-role-assignment/user-role-assignment';
+@Component({selector:'payrail-user-details',imports:[RouterLink,FeedbackState,UserActions,UserRoleAssignment],providers:[UserDetailsStore],templateUrl:'./user-details.html',styleUrl:'./user-details.scss'})
 export class UserDetailsPage {
  private readonly store=inject(UserDetailsStore);
  private readonly refresh=new BehaviorSubject(0);
@@ -18,11 +19,12 @@ export class UserDetailsPage {
  private readonly notifications=inject(NotificationService);
  private readonly destroy=inject(DestroyRef);
  private readonly router=inject(Router);
+ readonly roleBusy=signal(false);
  readonly busy=signal(false);
  canManage(){const user=this.state().item?.user;return !!user&&!user.owner&&user.userId!==this.session.profile()?.userId&&this.session.hasPermission('team.manage')&&this.session.hasPermission('merchant.manage');}
  manage(action:UserAction){
   const user=this.state().item?.user;
-  if(!user||!this.canManage()||this.busy())return;
+  if(!user||!this.canManage()||this.busy()||this.roleBusy())return;
   const titles:Record<UserAction,string>={block:'Block access',ban:'Ban user',unblock:'Restore access',remove:'Remove from workspace','request-password-reset':'Request password reset'};
   this.busy.set(true);
   this.dialogs.confirm({title:titles[action],message:titles[action]+' for '+user.email+'? Blocking, banning or removing access revokes active workspace sessions. Restoration does not reactivate revoked sessions.',confirmLabel:titles[action],requireReason:action!=='request-password-reset'}).pipe(
