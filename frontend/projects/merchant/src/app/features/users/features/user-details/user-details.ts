@@ -13,7 +13,7 @@ export class UserDetailsPage {
  private readonly store=inject(UserDetailsStore);
  private readonly refresh=new BehaviorSubject(0);
  readonly state=toSignal(combineLatest([inject(ActivatedRoute).paramMap,this.refresh]).pipe(switchMap(([params])=>this.store.load(params.get('id')??''))),{initialValue:{item:null,loading:true,error:false}});
- private readonly session=inject(SessionStore);
+ readonly session=inject(SessionStore);
  private readonly actions=inject(UserActionsApi);
  private readonly dialogs=inject(DialogService);
  private readonly notifications=inject(NotificationService);
