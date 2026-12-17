@@ -52,7 +52,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me", "/api/v1/users/me/devices", "/api/v1/users/me/sessions", "/api/v1/users/me/devices/*", "/api/v1/users/me/sessions/*").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/users/me/sessions/*").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/users/me/sessions/revoke-all").hasAuthority("JWT")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/notifications", "/api/v1/notifications/unread-count").hasAuthority("JWT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/notifications", "/api/v1/notifications/unread-count", "/api/v1/notifications/*").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/notifications/*/read").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/notifications/read-all").hasAuthority("JWT")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/api-keys").hasAuthority("api_keys.read")
