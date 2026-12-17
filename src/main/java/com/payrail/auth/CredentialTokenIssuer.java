@@ -22,8 +22,16 @@ public class CredentialTokenIssuer {
     }
     @Transactional(propagation=Propagation.MANDATORY)
     public void issue(UUID user, long version, boolean activation) {
-        String purpose=activation?"ACTIVATION":"PASSWORD_RESET";
-        int minutes=activation?1440:15;
+        issueForPurpose(user, version, activation?"ACTIVATION":"PASSWORD_RESET");
+    }
+
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void issueEmailVerification(UUID user, long version) {
+        issueForPurpose(user, version, "EMAIL_VERIFICATION");
+    }
+
+    private void issueForPurpose(UUID user, long version, String purpose) {
+        int minutes="PASSWORD_RESET".equals(purpose)?15:1440;
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
