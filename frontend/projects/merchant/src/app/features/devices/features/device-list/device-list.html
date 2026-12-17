@@ -1,0 +1,5 @@
+<section><h1>Devices</h1>@if(store.query().userId){<p>Filtered by workspace user: {{store.query().userId}}</p><a routerLink="/devices">Show all devices</a>}
+@if(store.loading()){<payrail-feedback-state kind="loading" title="Loading devices" />}
+@else if(store.error()){<payrail-feedback-state kind="error" title="Unable to load devices" actionLabel="Retry" (action)="store.retry()" />}
+@else{<payrail-device-table [items]="store.page().items" />@if(!store.page().items.length){<payrail-feedback-state kind="empty" title="No registered devices" />}<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />}
+</section>
