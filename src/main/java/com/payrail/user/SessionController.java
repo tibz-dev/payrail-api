@@ -45,6 +45,13 @@ public class SessionController {
             """,auth.getName(),user(auth));
     }
 
+    public record CurrentSession(UUID sessionId) {}
+    @GetMapping("/sessions/current")
+    public CurrentSession currentSession(Authentication auth,jakarta.servlet.http.HttpServletRequest request){
+        user(auth);
+        return new CurrentSession((UUID)request.getAttribute("payrail.currentSessionId"));
+    }
+
     public record Page(List<Map<String,Object>> items,long total) {}
     private static final String DEVICES=" FROM user_devices d JOIN merchants m ON m.id=d.merchant_id WHERE m.merchant_ref=? AND d.user_id=?";
     private static final String DEVICE_FIELDS="SELECT d.id,d.display_name,d.created_at,d.last_seen_at,d.blocked_at";
