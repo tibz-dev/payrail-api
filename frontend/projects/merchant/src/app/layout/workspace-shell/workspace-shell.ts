@@ -9,9 +9,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { AuthService, SessionStore } from 'shared-core';
 
+import { NotificationBell } from '../../features/notifications/ui/notification-bell/notification-bell';
+
 @Component({
   selector: 'payrail-workspace-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatToolbarModule, MatListModule, MatButtonModule],
+  imports: [NotificationBell, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatToolbarModule, MatListModule, MatButtonModule],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.scss',
 })
