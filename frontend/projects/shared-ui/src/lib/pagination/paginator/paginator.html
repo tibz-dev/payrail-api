@@ -1,0 +1,4 @@
+<mat-paginator aria-label="List pagination"
+  [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+  [pageSizeOptions]="[10, 25, 50, 100]" [disabled]="disabled()"
+  [showFirstLastButtons]="true" (page)="pageChange.emit($event)" />
