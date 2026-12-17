@@ -85,6 +85,23 @@ public class MerchantDeviceController {
         return rows.get(0);
     }
 
+    @PostMapping("/{id}/sessions/{sessionId}/revoke")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revokeSession(Authentication auth,@PathVariable UUID id,@PathVariable UUID sessionId,@RequestBody BlockRequest request){
+        UUID merchant=owner(auth);
+        if(request.reason()==null||request.reason().isBlank()||request.reason().length()>500)
+            throw new ApiException(ErrorCode.VALIDATION_ERROR,HttpStatus.BAD_REQUEST,"Revocation reason required");
+        var targets=jdbc.queryForList("SELECT user_id FROM user_sessions WHERE merchant_id=? AND device_id=? AND id=? FOR UPDATE",UUID.class,merchant,id,sessionId);
+        if(targets.isEmpty())throw new ApiException(ErrorCode.NOT_FOUND,HttpStatus.NOT_FOUND,"Session not found");
+        if(targets.get(0).equals(auth.getDetails()))throw new ApiException(ErrorCode.FORBIDDEN,HttpStatus.FORBIDDEN,"Use personal session management");
+        int changed=jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE merchant_id=? AND device_id=? AND id=? AND revoked_at IS NULL AND expires_at>now()",merchant,id,sessionId);
+        if(changed==1){
+            jdbc.update("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type,resource_id,reason) VALUES (?,?,?,'security.session_revoked','SESSION',?,?)",merchant,auth.getDetails(),targets.get(0),sessionId,request.reason().trim());
+            notifyUser(merchant,targets.get(0),"security.session_revoked","Session revoked","A workspace owner revoked one of your sessions.");
+        }
+    }
+
     @PostMapping("/{id}/block")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
