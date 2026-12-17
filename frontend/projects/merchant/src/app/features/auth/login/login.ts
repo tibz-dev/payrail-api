@@ -1,3 +1,4 @@
+import { PasswordField } from 'shared-ui';
 import { Component, inject, signal, DestroyRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { NotificationService } from 'shared-ui';
 
 @Component({
   selector: 'payrail-login',
-  imports: [RouterLink, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatCardModule],
+  imports: [PasswordField, RouterLink, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatCardModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
