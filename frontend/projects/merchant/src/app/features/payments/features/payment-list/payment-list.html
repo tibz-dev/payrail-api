@@ -1,0 +1,20 @@
+<section><h1>Payments</h1>
+<div class="filters">
+<label>Search <input [formControl]="search" maxlength="100" placeholder="Payment or order reference"></label>
+<label>Status <select (change)="filter($any($event.target).value)"><option value="">All statuses</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></label>
+<label>Sort <select (change)="sort($any($event.target).value)"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+</div>
+@if (store.loading()) { <payrail-feedback-state kind="loading" title="Loading payments" /> }
+@else if (store.error()) { <payrail-feedback-state kind="error" title="Unable to load payments" actionLabel="Retry" (action)="store.retry()" /> }
+@else {
+<div class="table-wrap"><table mat-table [dataSource]="store.page().items">
+<ng-container matColumnDef="reference"><th mat-header-cell *matHeaderCellDef>Reference</th><td mat-cell *matCellDef="let item"><a [routerLink]="['/payments', item.paymentRef]">{{ item.reference }}</a></td></ng-container>
+<ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef>Amount (minor units)</th><td mat-cell *matCellDef="let item">{{ item.amountMinor }} {{ item.currency }}</td></ng-container>
+<ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let item">{{ item.status }}</td></ng-container>
+<ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Created</th><td mat-cell *matCellDef="let item">{{ item.createdAt | date:'medium' }}</td></ng-container>
+<tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr>
+</table></div>
+@if (!store.page().items.length) { <payrail-feedback-state kind="empty" title="No payments found" /> }
+<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />
+}
+</section>
