@@ -37,6 +37,15 @@ class NotificationIsolationTest {
     private UUID notification(Workspace w) {
         return jdbc.queryForObject("INSERT INTO user_notifications(merchant_id,user_id,event_type,title,message) VALUES (?,?,'test.event','Test','Test') RETURNING id",UUID.class,w.merchant(),w.user());
     }
+    @Test void countedPageAndDetailsAreScoped() {
+        var a=workspace();var b=workspace();
+        UUID own=notification(a),foreign=notification(b);
+        assertEquals(1L,controller.page(auth(a),25,0,true).total());
+        assertEquals(own,controller.details(auth(a),own).get("id"));
+        assertThrows(ApiException.class,()->controller.details(auth(a),foreign));
+        controller.read(auth(a),own);
+        assertEquals(0L,controller.page(auth(a),25,0,true).total());
+    }
     @Test void inboxAndCountExcludeOtherRecipientsAndWorkspaces() {
         var a=workspace(); var b=workspace();
         UUID other=user();
