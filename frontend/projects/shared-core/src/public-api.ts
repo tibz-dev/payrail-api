@@ -14,3 +14,5 @@ export * from './lib/auth/auth.service';
 export * from './lib/auth/auth.guard';
 
 export * from './lib/pagination/pagination';
+
+export * from './lib/api/api-error.interceptor';
