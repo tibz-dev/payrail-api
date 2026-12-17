@@ -1,9 +1,5 @@
 <section><h1>Payments</h1>
-<div class="filters">
-<label>Search <input [formControl]="search" maxlength="100" placeholder="Payment or order reference"></label>
-<label>Status <select (change)="filter($any($event.target).value)"><option value="">All statuses</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></label>
-<label>Sort <select (change)="sort($any($event.target).value)"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
-</div>
+<payrail-payment-filters [search]="search" [query]="store.query()" (statusChange)="filter($event)" (sortChange)="sort($event)" />
 @if (store.loading()) { <payrail-feedback-state kind="loading" title="Loading payments" /> }
 @else if (store.error()) { <payrail-feedback-state kind="error" title="Unable to load payments" actionLabel="Retry" (action)="store.retry()" /> }
 @else {
