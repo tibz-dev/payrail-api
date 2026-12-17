@@ -1,4 +1,4 @@
-<section><a routerLink="/payments">Back to payments</a><h1>Payment details</h1>
+<section><a routerLink="/payments" queryParamsHandling="preserve">Back to payments</a><h1>Payment details</h1>
 @if (state().loading) { <payrail-feedback-state kind="loading" title="Loading payment" /> }
 @else if (state().error) { <payrail-feedback-state kind="error" title="Payment unavailable" message="The payment could not be loaded." /> }
 @else if (state().item; as item) {
