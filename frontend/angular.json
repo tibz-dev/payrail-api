@@ -29,7 +29,9 @@
                 "input": "projects/merchant/public"
               }
             ],
-            "styles": ["projects/merchant/src/styles.scss"]
+            "styles": [
+              "projects/merchant/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -62,7 +64,8 @@
               "buildTarget": "merchant:build:production"
             },
             "development": {
-              "buildTarget": "merchant:build:development"
+              "buildTarget": "merchant:build:development",
+              "proxyConfig": "projects/merchant/proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
