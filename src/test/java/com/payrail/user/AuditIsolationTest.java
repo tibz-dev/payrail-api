@@ -38,6 +38,13 @@ class AuditIsolationTest {
     UUID event(Workspace w,String type) {
         return jdbc.queryForObject("INSERT INTO security_audit_events(merchant_id,actor_user_id,target_user_id,event_type,resource_type) VALUES (?,?,?,?,'MEMBERSHIP') RETURNING id",UUID.class,w.id(),w.owner(),w.member(),type);
     }
+    @Test void countedPageIsScopedAndFiltered() {
+        var a=workspace();var b=workspace();
+        UUID id=event(a,"membership.block");event(a,"membership.restore");event(b,"membership.block");
+        var page=audit.page(auth(a),"membership.block",a.owner(),a.member(),null,null,1,0);
+        assertEquals(1L,page.total());assertEquals(id,page.items().get(0).get("id"));
+        assertTrue(audit.page(auth(a),"membership.block",null,null,null,null,1,1).items().isEmpty());
+    }
     @Test void listExcludesForeignWorkspace() {
         var a=workspace(); var b=workspace();
         UUID local=event(a,"membership.block"); event(b,"membership.block");
