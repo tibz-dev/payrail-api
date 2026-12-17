@@ -1,0 +1,5 @@
+<section><a [routerLink]="['/users',id()]">Back to user details</a><h1>Restriction history</h1>
+@if(state().loading){<payrail-feedback-state kind="loading" title="Loading restrictions" />}
+@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load restrictions" actionLabel="Retry" (action)="retry()" />}
+@else{ @for(item of state().page.items;track item.id){<article><h2>{{item.kind}} · {{item.status}}</h2><p>{{item.reason}}</p><dl><dt>Created</dt><dd>{{item.createdAt|date:'medium'}}</dd><dt>Expires</dt><dd>{{item.expiresAt?(item.expiresAt|date:'medium'):'No expiry'}}</dd><dt>Restored</dt><dd>{{item.revokedAt?(item.revokedAt|date:'medium'):'Not restored'}}</dd></dl></article>}@empty{<payrail-feedback-state kind="empty" title="No restrictions found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+</section>
