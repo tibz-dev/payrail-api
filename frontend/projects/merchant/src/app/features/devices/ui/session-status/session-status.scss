@@ -1,0 +1,1 @@
+span { font-weight:600; } span[data-status="UNEXPIRED"] { color:var(--payrail-success); } span[data-status="REVOKED"],span[data-status="INVALIDATED"] { color:var(--mat-sys-error); }
