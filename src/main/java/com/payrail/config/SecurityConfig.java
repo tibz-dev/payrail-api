@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/merchant/roles/*").hasAuthority("roles.manage")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/roles", "/api/v1/merchant/roles/assign").hasAuthority("roles.manage")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/audit-logs", "/api/v1/merchant/audit-logs/*").hasAuthority("audit.read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users/*/restrictions").hasAuthority("audit.read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/users", "/api/v1/merchant/users/*").hasAuthority("team.read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/devices").hasAuthority("merchant.manage")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/devices/*/block", "/api/v1/merchant/devices/*/unblock").hasAuthority("merchant.manage")
