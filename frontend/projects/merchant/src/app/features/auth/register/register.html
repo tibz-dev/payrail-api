@@ -4,7 +4,7 @@
     <mat-card-content>
       @if (complete()) {
         <h1>Registration received</h1>
-        <p role="status">Check your email for activation instructions. Delivery may take time.</p>
+        <p role="status">Check your email to verify your account, then sign in with your original password. Delivery may take time.</p>
       } @else {
         <h1>Create a workspace</h1>
         <form [formGroup]="form" (ngSubmit)="submit()">

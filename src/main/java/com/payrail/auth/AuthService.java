@@ -63,8 +63,8 @@ public class AuthService {
         Merchant merchant = new Merchant(merchantRef, user, request.businessName(), request.contactName());
         merchantRepository.saveAndFlush(merchant);
         identityInitializer.initialize(merchant.getId(), user.getId());
-        jdbc.update("UPDATE users SET password_change_required = true WHERE id = ?",user.getId());
-        issuer.issue(user.getId(),0L,true);
+        jdbc.update("UPDATE users SET email_verification_required = true WHERE id = ?",user.getId());
+        issuer.issueEmailVerification(user.getId(),0L);
 
         return new RegisterResponse(merchantRef, user.getEmail(), merchant.getCreatedAt());
     }
@@ -75,8 +75,9 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                         "Invalid email or password."));
 
-        var credentials = jdbc.queryForList("SELECT password_hash, credential_version, password_change_required FROM users WHERE id = ? FOR UPDATE", user.getId());
+        var credentials = jdbc.queryForList("SELECT password_hash, credential_version, password_change_required, email_verification_required FROM users WHERE id = ? FOR UPDATE", user.getId());
         if (credentials.size() != 1 || Boolean.TRUE.equals(credentials.get(0).get("password_change_required")) ||
+            Boolean.TRUE.equals(credentials.get(0).get("email_verification_required")) ||
             !passwordEncoder.matches(request.password(), (String) credentials.get(0).get("password_hash"))) {
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                     "Invalid email or password.");
