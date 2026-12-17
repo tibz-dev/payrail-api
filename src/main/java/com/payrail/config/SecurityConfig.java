@@ -59,7 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/merchant/api-keys/*").hasAuthority("api_keys.manage")
                         .requestMatchers(HttpMethod.GET, "/api/v1/merchant/webhooks/deliveries", "/api/v1/merchant/webhooks/deliveries/*/attempts").hasAuthority("webhooks.read")
                         .requestMatchers(HttpMethod.POST, "/api/v1/merchant/webhooks/deliveries/*/replay").hasAuthority("webhooks.manage")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/payments").hasAuthority("payments.read")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payments", "/api/v1/payments/*/events").hasAuthority("payments.read")
                         .requestMatchers(HttpMethod.GET, "/api/v1/payments/*").hasAnyAuthority("payments.read", "API_KEY")
                         .requestMatchers(HttpMethod.POST, "/api/v1/payments").hasAnyAuthority("payments.create", "API_KEY")
                         .requestMatchers("/api/v1/merchant/**", "/api/v1/payments", "/api/v1/payments/**").denyAll()
