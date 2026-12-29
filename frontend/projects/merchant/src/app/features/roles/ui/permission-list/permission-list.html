@@ -1,0 +1,5 @@
+<div class="groups">
+  @for(group of groups();track group.name){
+    <section class="group"><h3>{{group.name}}</h3><ul>@for(code of group.codes;track code){<li><code>{{code}}</code></li>}</ul></section>
+  }@empty{<p>No permissions assigned.</p>}
+</div>

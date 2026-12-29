@@ -1,0 +1,11 @@
+.form { display:grid; gap:1rem; }
+mat-form-field { width:min(100%,28rem); }
+.heading { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.5rem; }
+h2 { margin:0; font-size:1rem; }
+p { margin:0; font-size:.85rem; color:var(--mat-sys-on-surface-variant); }
+.groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap:.85rem; }
+fieldset { min-width:0; margin:0; padding:.8rem; border:1px solid var(--mat-sys-outline-variant); border-radius:.7rem; display:grid; align-content:start; }
+legend { font-weight:600; padding:0 .35rem; text-transform:capitalize; }
+mat-checkbox { overflow-wrap:anywhere; }
+.error { color:var(--mat-sys-error); }
+.actions { display:flex; flex-wrap:wrap; gap:.5rem; }

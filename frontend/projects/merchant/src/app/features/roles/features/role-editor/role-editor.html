@@ -1,0 +1,13 @@
+<section class="page" aria-labelledby="editor-title">
+  <a mat-button class="back" routerLink="/roles"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to roles</a>
+  <payrail-page-header [heading]="editing?'Edit role':'Create role'" headingId="editor-title" description="Set a custom role name and select the permissions it grants." />
+  <mat-card appearance="outlined" class="panel padded">
+    @if(state().loading){<payrail-feedback-state kind="loading" title="Loading permission catalog" />}
+    @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load role editor" actionLabel="Retry" (action)="refresh()" />}
+    @else if(!allowed()){<payrail-feedback-state kind="error" title="Role editing unavailable" message="Only the workspace owner can manage custom roles." />}
+    @else{
+      <payrail-role-form [catalog]="state().catalog" [initial]="state().role" [busy]="busy()" [submitLabel]="editing?'Save changes':'Create role'" (saved)="save($event)" />
+      @if(error()){<p class="error" role="alert">{{error()}}</p>}
+    }
+  </mat-card>
+</section>
