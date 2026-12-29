@@ -13,6 +13,8 @@ export const routes: Routes = [
     { path: 'account', loadChildren: () => import('./features/account/account.routes').then(m => m.ACCOUNT_ROUTES) },
     { path: 'devices', loadChildren: () => import('./features/devices/devices.routes').then(m => m.DEVICE_ROUTES) },
     { path: 'users', loadChildren: () => import('./features/users/users.routes').then(m => m.USER_ROUTES) },
+    { path: 'api-keys', loadChildren: () => import('./features/api-keys/api-keys.routes').then(m => m.API_KEY_ROUTES) },
+    { path: 'webhooks', loadChildren: () => import('./features/webhooks/webhooks.routes').then(m => m.WEBHOOK_ROUTES) },
     { path: 'payments', loadChildren: () => import('./features/payments/payments.routes').then(m => m.PAYMENT_ROUTES) },
     { path: 'overview', loadComponent: () => import('./features/overview/overview').then(m => m.Overview) },
   ] },

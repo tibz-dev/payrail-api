@@ -43,6 +43,21 @@
           }
         </mat-nav-list>
       }
+      @if (profile()?.permissions?.includes('api_keys.read') || profile()?.permissions?.includes('webhooks.read')) {
+        <mat-nav-list aria-label="Developers">
+          <p class="nav-label">Developers</p>
+          @if (profile()?.permissions?.includes('api_keys.read')) {
+            <a mat-list-item routerLink="/api-keys" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+              <mat-icon matListItemIcon fontSet="material-symbols-outlined">key</mat-icon><span matListItemTitle>API keys</span>
+            </a>
+          }
+          @if (profile()?.permissions?.includes('webhooks.read')) {
+            <a mat-list-item routerLink="/webhooks" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+              <mat-icon matListItemIcon fontSet="material-symbols-outlined">webhook</mat-icon><span matListItemTitle>Webhooks</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
       <mat-nav-list class="account-nav" aria-label="Account">
         <a mat-list-item routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
           <mat-icon matListItemIcon fontSet="material-symbols-outlined">manage_accounts</mat-icon><span matListItemTitle>My account</span>

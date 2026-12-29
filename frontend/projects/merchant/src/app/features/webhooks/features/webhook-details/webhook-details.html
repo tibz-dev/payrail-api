@@ -1,0 +1,56 @@
+<section class="page" aria-labelledby="webhook-title">
+  <a mat-button class="back" routerLink="/webhooks"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to webhooks</a>
+  <payrail-page-header heading="Webhook delivery details" headingId="webhook-title" description="Review a sandbox delivery and its recorded attempts.">
+    <button mat-stroked-button (click)="refresh()" [disabled]="state().loading||busy()"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+    @if(canReplay()){<button mat-flat-button (click)="replay()" [disabled]="busy()"><mat-icon fontSet="material-symbols-outlined">replay</mat-icon> Request replay</button>}
+  </payrail-page-header>
+  @if(state().loading){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="loading" title="Loading delivery" /></mat-card>
+  } @else if(state().error){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="error" title="Unable to load delivery" message="This delivery may not exist or may not be available to your workspace." actionLabel="Retry" (action)="refresh()" /></mat-card>
+  } @else {
+    <div class="summary-grid">
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Delivery information</h2>
+        @if(state().item;as item){
+          <payrail-delivery-status [status]="item.status" />
+          <dl>
+            <div><dt>Event type</dt><dd>{{item.event_type}}</dd></div>
+            <div><dt>Delivery ID</dt><dd class="identifier">{{item.id}}</dd></div>
+            <div><dt>Event ID</dt><dd class="identifier">{{item.event_id}}</dd></div>
+            <div><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></div>
+          </dl>
+        } @else {
+          <p class="muted">This delivery is outside the recent 100-record window; its attempt history remains available.</p>
+          <dl><div><dt>Delivery ID</dt><dd class="identifier">{{state().id}}</dd></div></dl>
+        }
+      </mat-card>
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Delivery lifecycle</h2>
+        @if(state().item;as item){
+          <dl>
+            <div><dt>Attempts</dt><dd>{{item.attempt_count}}</dd></div>
+            <div><dt>Manual replays</dt><dd>{{item.replay_count}} / 3</dd></div>
+            @if(item.status==='PENDING'){<div><dt>Next attempt</dt><dd>{{item.next_attempt_at?(item.next_attempt_at|date:'medium'):'Not scheduled'}}</dd></div>}
+          </dl>
+          @if(item.status==='DEAD_LETTER'&&canManage()){
+            <p class="muted">{{item.replay_count>=3?'The replay limit has been reached.':'Replay is subject to the server’s subscription and eligibility checks.'}}</p>
+          }
+        } @else {<p class="muted">Delivery status and replay eligibility are unavailable for this record.</p>}
+      </mat-card>
+    </div>
+    <mat-card appearance="outlined" class="panel attempts">
+      <div class="attempt-heading"><h2>Attempt history</h2><p>{{state().attempts.length}} recorded {{state().attempts.length===1?'attempt':'attempts'}}</p></div>
+      @if(state().attempts.length){
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Delivery attempts">
+          <table aria-label="Webhook attempts">
+            <thead><tr><th scope="col">Attempt</th><th scope="col">Outcome</th><th scope="col">HTTP status</th><th scope="col">Attempted at</th></tr></thead>
+            <tbody>@for(attempt of state().attempts;track attempt.attempt_number){
+              <tr><td>{{attempt.attempt_number}}</td><td><span class="outcome" [class.delivered]="attempt.outcome==='DELIVERED'">{{attempt.outcome==='DELIVERED'?'Delivered':'Failed'}}</span></td><td>{{attempt.http_status??'No response recorded'}}</td><td>{{attempt.attempted_at|date:'medium'}}</td></tr>
+            }</tbody>
+          </table>
+        </div>
+      } @else {<payrail-feedback-state kind="empty" title="No recorded attempts" />}
+    </mat-card>
+  }
+</section>
