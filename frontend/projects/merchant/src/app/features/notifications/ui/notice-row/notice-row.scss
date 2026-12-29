@@ -1,0 +1,13 @@
+:host { display: block; }
+.notification { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.25rem; color: var(--mat-sys-on-surface); text-decoration: none; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+.notification.unread { background: var(--mat-sys-surface-container-low); }
+.notification:hover, .notification:focus-visible { background: var(--mat-sys-surface-container); }
+.notification:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+.notice-icon { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; flex: 0 0 2.5rem; border-radius: .75rem; background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface-variant); }
+.unread .notice-icon { background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+.copy { display: grid; flex: 1; gap: .3rem; min-width: 0; overflow-wrap: anywhere; }
+strong { font-weight: 500; }
+.unread strong { font-weight: 600; }
+.meta { font-size: .8rem; color: var(--mat-sys-on-surface-variant); }
+.arrow { flex-shrink: 0; color: var(--mat-sys-on-surface-variant); }
+@media(max-width:520px) { .notification { flex-wrap: wrap; padding: 1rem; gap: .6rem; } .arrow { display: none; } .copy { flex-basis: calc(100% - 4rem); } payrail-notice-status { margin-inline-start: 3.1rem; } }

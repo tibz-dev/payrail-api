@@ -1,1 +1,2 @@
-.count { font-weight:600; margin-inline-start:.25rem; }
+.bell { white-space: nowrap; }
+.count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; padding: .12rem .3rem; border-radius: 1rem; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); font: var(--mat-sys-label-small); font-variant-numeric: tabular-nums; }

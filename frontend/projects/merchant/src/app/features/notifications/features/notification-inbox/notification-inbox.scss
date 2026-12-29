@@ -1,1 +1,11 @@
-section { padding:1.5rem; overflow-wrap:anywhere; } .actions { display:flex; flex-wrap:wrap; gap:.5rem; } article { padding-block:1rem; border-bottom:1px solid var(--mat-sys-outline-variant); }
+:host { display: block; }
+.page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem,3vw,2rem); }
+.back { margin-inline-start: -.75rem; margin-bottom: .65rem; }
+.panel { min-width: 0; background: var(--mat-sys-surface-container-lowest); }
+.panel { overflow: hidden; }
+.inbox-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; padding: 1.25rem; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+p { margin: .3rem 0 0; font-size: .85rem; color: var(--mat-sys-on-surface-variant); }
+.filters { display: flex; gap: .25rem; padding: .2rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: 1.5rem; }
+.filters .selected { background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+payrail-feedback-state { padding: 1rem; }

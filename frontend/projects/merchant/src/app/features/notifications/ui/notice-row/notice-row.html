@@ -1,0 +1,9 @@
+<a class="notification" [class.unread]="!notice().read_at" [routerLink]="['/notifications',notice().id]">
+  <span class="notice-icon" aria-hidden="true"><mat-icon fontSet="material-symbols-outlined">notifications</mat-icon></span>
+  <span class="copy">
+    <strong>{{notice().title}}</strong>
+    <span class="meta">{{notice().event_type}} · {{notice().created_at|date:'medium'}}</span>
+  </span>
+  <payrail-notice-status [read]="!!notice().read_at" />
+  <mat-icon class="arrow" fontSet="material-symbols-outlined" aria-hidden="true">chevron_right</mat-icon>
+</a>

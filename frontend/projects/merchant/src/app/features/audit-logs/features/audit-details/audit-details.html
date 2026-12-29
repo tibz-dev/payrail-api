@@ -1,1 +1,34 @@
-<section><a routerLink="/audit-logs">Back to audit logs</a><h1>Audit event details</h1>@if(state().loading){<payrail-feedback-state kind="loading" title="Loading audit event" />}@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load audit event" actionLabel="Retry" (action)="retry()" />}@else if(state().item;as item){<h2>{{item.event_type}}</h2><dl><dt>Event ID</dt><dd>{{item.id}}</dd><dt>Actor</dt><dd>{{item.actor_user_id??'Not recorded'}}</dd><dt>Target user</dt><dd>{{item.target_user_id??'Not recorded'}}</dd><dt>Resource type</dt><dd>{{item.resource_type}}</dd><dt>Resource ID</dt><dd>{{item.resource_id??'Not recorded'}}</dd><dt>Reason</dt><dd>{{item.reason??'Not recorded'}}</dd><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></dl>}</section>
+<section class="page" aria-labelledby="audit-event-title">
+  <a mat-button class="back" routerLink="/audit-logs"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to audit logs</a>
+  <payrail-page-header heading="Audit event details" headingId="audit-event-title" description="Review the recorded event and its associated resource.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  @if(state().loading){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="loading" title="Loading audit event" /></mat-card>
+  } @else if(state().error){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="error" title="Unable to load audit event" actionLabel="Retry" (action)="retry()" /></mat-card>
+  } @else if(state().item;as item){
+    <div class="grid">
+      <mat-card appearance="outlined" class="panel padded">
+        <div class="event-heading">
+          <span class="event-icon" aria-hidden="true"><mat-icon fontSet="material-symbols-outlined">fact_check</mat-icon></span>
+          <div class="event-copy"><h2>{{item.event_type}}</h2><p>{{item.created_at|date:'medium'}}</p></div>
+        </div>
+        <dl>
+          <div><dt>Event ID</dt><dd class="identifier">{{item.id}}</dd></div>
+          <div><dt>Actor user ID</dt><dd class="identifier">{{item.actor_user_id??'Not recorded'}}</dd></div>
+          <div><dt>Target user ID</dt><dd class="identifier">{{item.target_user_id??'Not recorded'}}</dd></div>
+          <div><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></div>
+        </dl>
+      </mat-card>
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Resource and reason</h2>
+        <dl>
+          <div><dt>Resource type</dt><dd>{{item.resource_type}}</dd></div>
+          <div><dt>Resource ID</dt><dd class="identifier">{{item.resource_id??'Not recorded'}}</dd></div>
+          <div><dt>Reason</dt><dd class="reason">{{item.reason??'Not recorded'}}</dd></div>
+        </dl>
+      </mat-card>
+    </div>
+  }
+</section>

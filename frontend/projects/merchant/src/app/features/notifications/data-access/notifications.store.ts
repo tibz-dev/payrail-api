@@ -1,11 +1,11 @@
 import { Injectable,inject } from '@angular/core';
-import { defer,map,catchError,of,startWith,Subject,merge,timer,switchMap } from 'rxjs';
+import { defer,map,catchError,of,startWith,Subject,merge,timer,switchMap,shareReplay } from 'rxjs';
 import { NotificationsApi,NoticeQuery } from './notifications.api';
 @Injectable({providedIn:'root'})
 export class NotificationCounter {
  private readonly api=inject(NotificationsApi);
  private readonly refresh=new Subject<void>();
- readonly count$=merge(timer(0,60000),this.refresh).pipe(switchMap(()=>defer(()=>this.api.count()).pipe(map(r=>r.count),catchError(()=>of(null)))));
+ readonly count$=merge(timer(0,60000),this.refresh).pipe(switchMap(()=>defer(()=>this.api.count()).pipe(map(r=>r.count),catchError(()=>of(null)))),shareReplay({bufferSize:1,refCount:true}));
  update(){this.refresh.next();}
 }
 @Injectable()

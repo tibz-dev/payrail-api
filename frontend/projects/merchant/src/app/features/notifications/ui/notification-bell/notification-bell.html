@@ -1,1 +1,4 @@
-<a mat-button routerLink="/notifications" [attr.aria-label]="count()===null?'Notifications, unread count unavailable':'Notifications, '+count()+' unread'"><mat-icon>notifications</mat-icon>@if(count();as n){<span class="count">{{n>99?'99+':n}}</span>}</a>
+<a mat-button class="bell" routerLink="/notifications" [attr.aria-label]="count()===null?'Notifications, unread count unavailable':'Notifications, '+count()+' unread'">
+  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">notifications</mat-icon>
+  @if(count();as n){<span class="count">{{n>99?'99+':n}}</span>}
+</a>

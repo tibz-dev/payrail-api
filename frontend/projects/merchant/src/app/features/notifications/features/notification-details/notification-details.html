@@ -1,1 +1,26 @@
-<section><a routerLink="/notifications">Back to notifications</a><h1>Notification details</h1>@if(state().loading){<payrail-feedback-state kind="loading" title="Loading notification" />}@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load notification" actionLabel="Retry" (action)="retry()" />}@else if(state().item;as n){<h2>{{n.title}}</h2><p>{{n.message}}</p><dl><dt>Event</dt><dd>{{n.event_type}}</dd><dt>Received</dt><dd>{{n.created_at|date:'medium'}}</dd><dt>Read at</dt><dd>{{n.read_at?(n.read_at|date:'medium'):'Unread'}}</dd></dl>@if(!n.read_at){<button mat-flat-button [disabled]="busy()" (click)="read()">Mark as read</button>}}</section>
+<section class="page" aria-labelledby="notification-title">
+  <a mat-button class="back" routerLink="/notifications"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to notifications</a>
+  <payrail-page-header heading="Notification details" headingId="notification-title">
+    <button mat-stroked-button (click)="retry()" [disabled]="busy()||state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel padded">
+    @if(state().loading){
+      <payrail-feedback-state kind="loading" title="Loading notification" />
+    } @else if(state().error){
+      <payrail-feedback-state kind="error" title="Unable to load notification" actionLabel="Retry" (action)="retry()" />
+    } @else if(state().item;as n){
+      <div class="notice-heading">
+        <div class="notice-icon" aria-hidden="true"><mat-icon fontSet="material-symbols-outlined">notifications</mat-icon></div>
+        <div class="heading-copy"><h2>{{n.title}}</h2><p>{{n.created_at|date:'medium'}}</p></div>
+        <payrail-notice-status [read]="!!n.read_at" />
+      </div>
+      <p class="message">{{n.message}}</p>
+      <dl>
+        <div><dt>Event type</dt><dd>{{n.event_type}}</dd></div>
+        <div><dt>Received</dt><dd>{{n.created_at|date:'medium'}}</dd></div>
+        <div><dt>Read at</dt><dd>{{n.read_at?(n.read_at|date:'medium'):'Unread'}}</dd></div>
+      </dl>
+      @if(!n.read_at){<div class="actions"><button mat-flat-button [disabled]="busy()" (click)="read()"><mat-icon fontSet="material-symbols-outlined">done</mat-icon> {{busy()?'Marking as read…':'Mark as read'}}</button></div>}
+    }
+  </mat-card>
+</section>
