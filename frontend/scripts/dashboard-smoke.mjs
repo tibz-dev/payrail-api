@@ -40,6 +40,8 @@ try {
     const errors=[],unexpected=[];
     page.on('pageerror',e=>errors.push(String(e)));
     let limited=false;
+    let registered=false, verified=false;
+    const verificationToken='v'.repeat(43);
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin!==origin){
@@ -48,7 +50,16 @@ try {
       }
       if(!url.pathname.startsWith('/api/')) return route.continue();
       let result;
-      if(url.pathname==='/api/v1/auth/login' && route.request().method()==='POST'){
+      if(url.pathname==='/api/v1/auth/register' && route.request().method()==='POST'){
+        registered=true;
+        return route.fulfill({status:201,json:{merchantId:'fixture-workspace',email:'fixture@example.test',createdAt:'2026-01-02T09:00:00Z'}});
+      }else if(url.pathname==='/api/v1/auth/verify-email' && route.request().method()==='POST'){
+        assert(registered);
+        assert.equal(route.request().postDataJSON().token,verificationToken);
+        verified=true;
+        return route.fulfill({status:204});
+      }else if(url.pathname==='/api/v1/auth/login' && route.request().method()==='POST'){
+        if(!verified) return route.fulfill({status:401,json:{error:{code:'INVALID_CREDENTIALS'}}});
         result={token:'fixture-token-not-a-real-credential',expiresAt:'2099-01-01T00:00:00Z'};
       }else if(route.request().method()!=='GET'){
         unexpected.push(route.request().method()+' '+url.pathname);
@@ -90,6 +101,17 @@ try {
       await page.getByRole('heading',{name:heading,exact:true}).waitFor();
       await checkLayout();
     }
+    await page.goto(origin+'/register');
+    await page.getByLabel('Business name').fill('Sample sandbox workspace');
+    await page.getByLabel('Contact name').fill('Fixture user');
+    await page.locator('input[type=email]').fill('fixture@example.test');
+    await page.locator('input[type=password]').fill('fixture-password-only');
+    await page.getByRole('button',{name:'Create workspace',exact:true}).click();
+    await page.getByRole('heading',{name:'Registration received'}).waitFor();
+    await page.goto(origin+'/verify-email#token='+verificationToken);
+    await page.getByRole('button',{name:'Verify email',exact:true}).click();
+    await page.getByRole('heading',{name:'Email verified',exact:true}).waitFor();
+    assert.equal(new URL(page.url()).hash,'','Verification token must be removed from the browser URL');
     await signIn();
     await page.getByRole('heading',{name:'Payment summary'}).waitFor();
     await checkLayout();

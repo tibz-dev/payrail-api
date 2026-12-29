@@ -6,6 +6,9 @@ export class RecoveryApi {
   request(email: string, activation: boolean) {
     return this.api.post<void>(activation ? '/api/v1/auth/resend-activation' : '/api/v1/auth/forgot-password', { email });
   }
+  verifyEmail(token: string) {
+    return this.api.post<void>('/api/v1/auth/verify-email', { token });
+  }
   complete(token: string, newPassword: string, activation: boolean) {
     return this.api.post<void>(activation ? '/api/v1/auth/activate' : '/api/v1/auth/reset-password', { token, newPassword });
   }
