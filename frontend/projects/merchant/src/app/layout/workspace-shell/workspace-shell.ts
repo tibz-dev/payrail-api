@@ -4,6 +4,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { ThemePreference } from '../theme-preference/theme-preference';
 import { MatIconModule } from '@angular/material/icon';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -14,11 +16,12 @@ import { NotificationBell } from '../../features/notifications/ui/notification-b
 
 @Component({
   selector: 'payrail-workspace-shell',
-  imports: [NotificationBell, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatToolbarModule, MatListModule, MatButtonModule, MatIconModule],
+  imports: [MatMenuModule, NotificationBell, RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatToolbarModule, MatListModule, MatButtonModule, MatIconModule],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.scss',
 })
 export class WorkspaceShell {
+  readonly theme = inject(ThemePreference);
   readonly profile = inject(SessionStore).profile;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);

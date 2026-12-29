@@ -1,0 +1,7 @@
+:host { display:block; }
+.page { max-width:90rem; margin-inline:auto; padding:clamp(1rem,3vw,2rem); }
+.panel { max-width:36rem; padding:1.5rem; gap:.85rem; background:var(--mat-sys-surface-container-lowest); }
+.symbol { display:grid; place-items:center; color:var(--mat-sys-on-secondary-container); background:var(--mat-sys-secondary-container); width:3rem; height:3rem; border-radius:.75rem; }
+h2 { margin:0; font-size:1.15rem; }
+p { margin:0; line-height:1.5; color:var(--mat-sys-on-surface-variant); }
+.actions { display:flex; gap:.5rem; flex-wrap:wrap; }

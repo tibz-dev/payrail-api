@@ -73,8 +73,20 @@
         </button>
       }
       <span class="workspace">{{ profile()?.workspace?.businessName || 'Merchant workspace' }}</span>
+      <button mat-icon-button [matMenuTriggerFor]="themeMenu" [attr.aria-label]="'Theme preference: ' + theme.preference()">
+        <mat-icon fontSet="material-symbols-outlined">{{theme.preference() === 'dark' ? 'dark_mode' : theme.preference() === 'light' ? 'light_mode' : 'contrast'}}</mat-icon>
+      </button>
+      <mat-menu #themeMenu="matMenu">
+        <button mat-menu-item (click)="theme.set('system')"><mat-icon fontSet="material-symbols-outlined">{{theme.preference() === 'system' ? 'check' : 'contrast'}}</mat-icon> System theme</button>
+        <button mat-menu-item (click)="theme.set('light')"><mat-icon fontSet="material-symbols-outlined">{{theme.preference() === 'light' ? 'check' : 'light_mode'}}</mat-icon> Light theme</button>
+        <button mat-menu-item (click)="theme.set('dark')"><mat-icon fontSet="material-symbols-outlined">{{theme.preference() === 'dark' ? 'check' : 'dark_mode'}}</mat-icon> Dark theme</button>
+      </mat-menu>
       <payrail-notification-bell />
-      <button mat-button (click)="signOut()"><mat-icon fontSet="material-symbols-outlined">logout</mat-icon> Sign out</button>
+      @if(compact()){
+        <button mat-icon-button (click)="signOut()" aria-label="Sign out"><mat-icon fontSet="material-symbols-outlined">logout</mat-icon></button>
+      }@else{
+        <button mat-button (click)="signOut()"><mat-icon fontSet="material-symbols-outlined">logout</mat-icon> Sign out</button>
+      }
     </mat-toolbar>
     <main><router-outlet /></main>
   </mat-sidenav-content>
