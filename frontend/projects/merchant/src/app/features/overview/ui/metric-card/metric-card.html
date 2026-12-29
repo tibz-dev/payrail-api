@@ -1,0 +1,8 @@
+<mat-card appearance="outlined" class="metric" [attr.data-tone]="tone()">
+  <div class="metric-heading">
+    <span>{{ label() }}</span>
+    <span class="metric-icon"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">{{ icon() }}</mat-icon></span>
+  </div>
+  <strong>{{ value() | number }}</strong>
+  <span class="metric-period">All time</span>
+</mat-card>
