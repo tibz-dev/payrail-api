@@ -1,0 +1,7 @@
+:host { display: block; margin-bottom: 1.5rem; }
+.page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.copy { min-width: 0; }
+h1 { margin: 0; font-size: clamp(1.65rem, 3vw, 1.9rem); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere; }
+p { margin: .35rem 0 0; color: var(--mat-sys-on-surface-variant); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.actions:empty { display: none; }

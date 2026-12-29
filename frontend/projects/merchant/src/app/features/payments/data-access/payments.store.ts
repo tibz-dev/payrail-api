@@ -19,6 +19,12 @@ export class PaymentsStore {
       takeUntilDestroyed(inject(DestroyRef)),
     ).subscribe(result => { this.page.set(result.page); this.error.set(result.failed); this.loading.set(false); });
   }
-  update(patch: Partial<PaymentQuery>) { this.querySubject.next({ ...this.querySubject.value, ...patch }); }
+  update(patch: Partial<PaymentQuery>) {
+    const current = this.querySubject.value;
+    const next = { ...current, ...patch };
+    if (next.pageIndex === current.pageIndex && next.pageSize === current.pageSize &&
+        next.search === current.search && next.status === current.status && next.sort === current.sort) return;
+    this.querySubject.next(next);
+  }
   retry() { this.querySubject.next(this.querySubject.value); }
 }

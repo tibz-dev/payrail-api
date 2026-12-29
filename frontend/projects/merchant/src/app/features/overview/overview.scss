@@ -1,11 +1,9 @@
 :host { display: block; }
 .dashboard { max-width: 90rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2rem); }
-.page-heading, .section-heading, .panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
-.page-heading { margin-bottom: 1.5rem; }
-h1, h2, p { margin: 0; }
-h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; }
+.section-heading, .panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+h2, p { margin: 0; }
 h2 { font-size: 1rem; font-weight: 600; }
-.page-heading p, .panel-heading p, .muted { color: var(--mat-sys-on-surface-variant); margin-top: .35rem; }
+.panel-heading p, .muted { color: var(--mat-sys-on-surface-variant); margin-top: .35rem; }
 .sandbox-note { display: flex; align-items: center; gap: .75rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--payrail-radius); background: var(--mat-sys-surface-container-lowest); padding: .8rem 1rem; margin-bottom: 1.75rem; }
 .sandbox-note mat-icon { color: var(--mat-sys-primary); flex-shrink: 0; }
 .sandbox-note span { display: block; color: var(--mat-sys-on-surface-variant); font-size: .85rem; }

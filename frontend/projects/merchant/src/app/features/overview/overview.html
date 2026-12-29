@@ -1,15 +1,11 @@
 <section class="dashboard" aria-labelledby="dashboard-title">
-  <header class="page-heading">
-    <div>
-      <h1 id="dashboard-title">Overview</h1>
-      <p>Welcome to {{ profile()?.workspace?.businessName || 'your workspace' }}.</p>
-    </div>
+  <payrail-page-header heading="Overview" headingId="dashboard-title" [description]="'Welcome to ' + (profile()?.workspace?.businessName || 'your workspace') + '.'">
     @if (canReadPayments()) {
       <button mat-stroked-button (click)="store.refresh()" [disabled]="store.state().kind === 'loading'">
         <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh
       </button>
     }
-  </header>
+  </payrail-page-header>
 
   <div class="sandbox-note">
     <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">science</mat-icon>

@@ -1,10 +1,40 @@
-<section><h1>Payments</h1>
-<payrail-payment-filters [search]="search" [query]="store.query()" (statusChange)="filter($event)" (sortChange)="sort($event)" />
-@if (store.loading()) { <payrail-feedback-state kind="loading" title="Loading payments" /> }
-@else if (store.error()) { <payrail-feedback-state kind="error" title="Unable to load payments" actionLabel="Retry" (action)="store.retry()" /> }
-@else {
-<payrail-payment-table [items]="store.page().items" />
-@if (!store.page().items.length) { <payrail-feedback-state kind="empty" title="No payments found" /> }
-<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />
-}
+<section class="payments-page" aria-labelledby="payments-title">
+  <payrail-page-header heading="Payments" headingId="payments-title" description="Review and track simulated transactions across your workspace.">
+    <button mat-stroked-button (click)="store.retry()" [disabled]="store.loading()">
+      <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh
+    </button>
+  </payrail-page-header>
+
+  <mat-card appearance="outlined" class="results">
+    <div class="results-heading">
+      <div>
+        <h2>Transactions</h2>
+        @if (!store.loading() && !store.error()) {
+          <p aria-live="polite">{{ store.page().total | number }} matching {{ store.page().total === 1 ? 'payment' : 'payments' }}</p>
+        }
+      </div>
+      @if (search.value || store.query().status || store.query().sort !== 'newest') {
+        <button mat-button (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+    <payrail-payment-filters [search]="search" [query]="store.query()" (statusChange)="filter($event)" (sortChange)="sort($event)" />
+    @if (store.loading()) {
+      <payrail-feedback-state kind="loading" title="Loading payments" />
+    } @else if (store.error()) {
+      <payrail-feedback-state kind="error" title="Unable to load payments" message="Your transaction list could not be retrieved." actionLabel="Retry" (action)="store.retry()" />
+    } @else if (!store.page().items.length) {
+      @if (store.query().search || store.query().status) {
+        <payrail-feedback-state kind="empty" title="No matching payments" message="Try a different reference or status." actionLabel="Clear filters" (action)="clearFilters()" />
+      } @else if (store.page().total) {
+        <payrail-feedback-state kind="empty" title="No payments on this page" actionLabel="Return to first page" (action)="paginate({pageIndex: 0, pageSize: store.query().pageSize, length: store.page().total})" />
+      } @else {
+        <payrail-feedback-state kind="empty" title="No payments yet" message="Your sandbox payment activity will appear here." />
+      }
+    } @else {
+      <payrail-payment-table [items]="store.page().items" />
+    }
+    @if (!store.loading() && !store.error() && store.page().total) {
+      <payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />
+    }
+  </mat-card>
 </section>

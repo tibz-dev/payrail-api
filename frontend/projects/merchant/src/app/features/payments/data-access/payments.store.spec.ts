@@ -20,6 +20,18 @@ describe('PaymentsStore', () => {
     expect(store.loading()).toBe(false);
     expect(list.mock.calls[1][0].search).toBe('order');
   });
+  it('does not reload identical filters but still supports explicit refresh', () => {
+    const list = vi.fn().mockReturnValue(of({ items: [], total: 0 }));
+    TestBed.configureTestingModule({ providers: [PaymentsStore, { provide: PaymentsApi, useValue: { list } }] });
+    const store = TestBed.inject(PaymentsStore);
+    store.update({ search: '', pageIndex: 0, status: '', sort: 'newest' });
+    expect(list).toHaveBeenCalledTimes(1);
+    store.update({ status: 'SUCCESS' });
+    store.update({ status: 'SUCCESS' });
+    expect(list).toHaveBeenCalledTimes(2);
+    store.retry();
+    expect(list).toHaveBeenCalledTimes(3);
+  });
   it('recovers from a failed request on retry', () => {
     const list = vi.fn().mockReturnValueOnce(throwError(()=>new Error('failed'))).mockReturnValueOnce(of({items:[],total:0}));
     TestBed.configureTestingModule({providers:[PaymentsStore,{provide:PaymentsApi,useValue:{list}}]});

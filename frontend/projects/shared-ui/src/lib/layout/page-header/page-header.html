@@ -1,0 +1,7 @@
+<header class="page-header">
+  <div class="copy">
+    <h1 [id]="headingId()">{{ heading() }}</h1>
+    @if (description()) { <p>{{ description() }}</p> }
+  </div>
+  <div class="actions"><ng-content /></div>
+</header>
