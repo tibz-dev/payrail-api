@@ -1,5 +1,28 @@
-<section><h1>Devices</h1>@if(store.query().userId){<p>Filtered by workspace user: {{store.query().userId}}</p><a routerLink="/devices">Show all devices</a>}
-@if(store.loading()){<payrail-feedback-state kind="loading" title="Loading devices" />}
-@else if(store.error()){<payrail-feedback-state kind="error" title="Unable to load devices" actionLabel="Retry" (action)="store.retry()" />}
-@else{<payrail-device-table [items]="store.page().items" />@if(!store.page().items.length){<payrail-feedback-state kind="empty" title="No registered devices" />}<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />}
+<section class="page" aria-labelledby="devices-title">
+  <payrail-page-header heading="Devices" headingId="devices-title" description="Review registered workspace devices and their access status.">
+    <button mat-stroked-button (click)="store.retry()" [disabled]="store.loading()"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel">
+    <div class="list-heading">
+      <div><h2>Registered devices</h2>
+        @if(!store.loading()&&!store.error()){<p aria-live="polite">{{store.page().total | number}} {{store.page().total===1?'device':'devices'}}</p>}
+      </div>
+      @if(store.query().userId){<a mat-stroked-button routerLink="/devices">Show all devices</a>}
+    </div>
+    @if(store.query().userId){<div class="filter"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">filter_alt</mat-icon><div>Filtered by workspace user <span>{{store.query().userId}}</span></div></div>}
+    @if(store.loading()){
+      <payrail-feedback-state kind="loading" title="Loading devices" />
+    } @else if(store.error()){
+      <payrail-feedback-state kind="error" title="Unable to load devices" actionLabel="Retry" (action)="store.retry()" />
+    } @else {
+      @if(store.page().items.length){
+        <payrail-device-table [items]="store.page().items" />
+      } @else if(store.page().total){
+        <payrail-feedback-state kind="empty" title="No devices on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:store.query().pageSize,length:store.page().total})" />
+      } @else {
+        <payrail-feedback-state kind="empty" title="No registered devices" message="Devices registered in this workspace will appear here." />
+      }
+      @if(store.page().total){<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />}
+    }
+  </mat-card>
 </section>

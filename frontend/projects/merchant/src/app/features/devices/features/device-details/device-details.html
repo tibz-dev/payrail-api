@@ -1,5 +1,39 @@
-<section><a routerLink="/devices">Back to devices</a><h1>Device details</h1>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading device" />}
-@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load device" actionLabel="Retry" (action)="retry()" />}
-@else if(state().item;as item){<h2>{{item.display_name}}</h2><dl><dt>Device ID</dt><dd>{{item.id}}</dd><dt>User ID</dt><dd>{{item.user_id}}</dd><dt>Registered</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Last seen</dt><dd>{{item.last_seen_at|date:'medium'}}</dd><dt>Status</dt><dd>{{item.blocked_at?'Blocked':'Unblocked'}}</dd><dt>Blocked at</dt><dd>{{item.blocked_at?(item.blocked_at|date:'medium'):'Not blocked'}}</dd><dt>Reason</dt><dd>{{item.block_reason||'None'}}</dd></dl><a [routerLink]="['/devices']" [queryParams]="{userId:item.user_id}">View devices for this user</a><p><a [routerLink]="['/devices',item.id,'sessions']">View session history</a></p>@if(allowed()){<payrail-device-actions [blocked]="!!item.blocked_at" [canBlock]="canBlock()" [busy]="busy()" (action)="manage($event)" />}}
+<section class="page" aria-labelledby="device-title">
+  <a mat-button class="back" routerLink="/devices" queryParamsHandling="preserve"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to devices</a>
+  <payrail-page-header heading="Device details" headingId="device-title" description="Review registration details and access restrictions.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading||busy()"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  @if(state().loading){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="loading" title="Loading device" /></mat-card>
+  } @else if(state().error){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="error" title="Unable to load device" actionLabel="Retry" (action)="retry()" /></mat-card>
+  } @else if(state().item;as item){
+    <div class="detail-grid">
+      <mat-card appearance="outlined" class="panel padded">
+        <div class="identity">
+          <div class="device-icon" aria-hidden="true"><mat-icon fontSet="material-symbols-outlined">devices</mat-icon></div>
+          <div class="identity-copy"><h2>{{item.display_name}}</h2><payrail-device-status [blocked]="!!item.blocked_at" /></div>
+        </div>
+        <dl>
+          <div><dt>Device ID</dt><dd class="identifier">{{item.id}}</dd></div>
+          <div><dt>User ID</dt><dd class="identifier">{{item.user_id}}</dd></div>
+          <div><dt>Registered</dt><dd>{{item.created_at|date:'medium'}}</dd></div>
+          <div><dt>Last seen</dt><dd>{{item.last_seen_at|date:'medium'}}</dd></div>
+        </dl>
+        <div class="actions">
+          <a mat-stroked-button [routerLink]="['/devices']" [queryParams]="{userId:item.user_id}">Devices for this user</a>
+          <a mat-flat-button [routerLink]="['/devices',item.id,'sessions']" queryParamsHandling="preserve">Session history</a>
+        </div>
+      </mat-card>
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Access status</h2>
+        <payrail-device-status [blocked]="!!item.blocked_at" />
+        <dl>
+          <div><dt>Blocked at</dt><dd>{{item.blocked_at?(item.blocked_at|date:'medium'):'Not blocked'}}</dd></div>
+          <div><dt>Reason</dt><dd class="reason">{{item.block_reason||'None'}}</dd></div>
+        </dl>
+        @if(allowed()){<payrail-device-actions [blocked]="!!item.blocked_at" [canBlock]="canBlock()" [busy]="busy()" (action)="manage($event)" />}
+      </mat-card>
+    </div>
+  }
 </section>

@@ -1,1 +1,4 @@
-section { margin-block:1.5rem; }
+.access-actions { display: grid; gap: .75rem; border-top: 1px solid var(--mat-sys-outline-variant); padding-top: 1rem; }
+h3 { margin: 0; font-weight: 600; font-size: .95rem; }
+p { margin: 0; font-size: .85rem; color: var(--mat-sys-on-surface-variant); }
+button { justify-self: start; }

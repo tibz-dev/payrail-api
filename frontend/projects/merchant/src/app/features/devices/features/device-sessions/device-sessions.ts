@@ -1,14 +1,17 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute,RouterLink } from '@angular/router';
 import { toSignal,toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest,map,switchMap } from 'rxjs';
 import { DEFAULT_PAGE,PAGE_SIZES,PageSize,PageQuery } from 'shared-core';
 import { PageEvent } from '@angular/material/paginator';
-import { FeedbackState,Paginator } from 'shared-ui';
+import { FeedbackState,Paginator,PageHeader } from 'shared-ui';
 import { DeviceSessionsStore } from '../../data-access/device-sessions.store';
-import { SessionStatus } from '../../ui/session-status/session-status';
-@Component({selector:'payrail-device-sessions',imports:[DatePipe,RouterLink,FeedbackState,Paginator,SessionStatus],providers:[DeviceSessionsStore],templateUrl:'./device-sessions.html',styleUrl:'./device-sessions.scss'})
+import { SessionTable } from '../../ui/session-table/session-table';
+@Component({selector:'payrail-device-sessions',imports:[DecimalPipe,MatButtonModule,MatCardModule,MatIconModule,PageHeader,RouterLink,FeedbackState,Paginator,SessionTable],providers:[DeviceSessionsStore],templateUrl:'./device-sessions.html',styleUrl:'./device-sessions.scss'})
 export class DeviceSessions {
  private readonly store=inject(DeviceSessionsStore);
  private readonly route=inject(ActivatedRoute);

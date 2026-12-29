@@ -1,5 +1,27 @@
-<section><a [routerLink]="['/devices',id()]">Back to device</a><h1>Device sessions</h1><p>Unexpired does not mean currently online or authorized.</p>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading sessions" />}
-@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load sessions" actionLabel="Retry" (action)="retry()" />}
-@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/devices',id(),'sessions',item.id]">{{item.id}}</a><payrail-session-status [status]="item.status" /><p>Created: {{item.created_at|date:'medium'}} · Expires: {{item.expires_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No sessions found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+<section class="page" aria-labelledby="sessions-title">
+  <a mat-button class="back" [routerLink]="['/devices',id()]" queryParamsHandling="preserve"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to device</a>
+  <payrail-page-header heading="Device sessions" headingId="sessions-title" description="Review session records for this registered device.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  <div class="note"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon><span>Unexpired does not mean currently online or authorized.</span></div>
+  <mat-card appearance="outlined" class="panel">
+    <div class="list-heading">
+      <h2>Session history</h2>
+      @if(!state().loading&&!state().error){<p aria-live="polite">{{state().page.total | number}} {{state().page.total===1?'session':'sessions'}}</p>}
+    </div>
+    @if(state().loading){
+      <payrail-feedback-state kind="loading" title="Loading sessions" />
+    } @else if(state().error){
+      <payrail-feedback-state kind="error" title="Unable to load sessions" actionLabel="Retry" (action)="retry()" />
+    } @else {
+      @if(state().page.items.length){
+        <payrail-session-table [items]="state().page.items" />
+      } @else if(state().page.total){
+        <payrail-feedback-state kind="empty" title="No sessions on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:state().query.pageSize,length:state().page.total})" />
+      } @else {
+        <payrail-feedback-state kind="empty" title="No sessions found" />
+      }
+      @if(state().page.total){<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+    }
+  </mat-card>
 </section>
