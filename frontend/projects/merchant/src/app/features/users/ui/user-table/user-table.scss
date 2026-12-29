@@ -1,1 +1,10 @@
-.table-wrap { overflow-x:auto; } table { width:100%; }
+.table-wrap { overflow-x: auto; }
+.table-wrap:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+table { width: 100%; min-width: 34rem; background: transparent; }
+th { background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface-variant); font-weight: 500; }
+td, th { padding: .65rem 1rem; }
+.mat-column-select { width: 3rem; padding-inline: .5rem; }
+.mat-column-email { max-width: 20rem; overflow-wrap: anywhere; }
+a { color: var(--mat-sys-primary); font-weight: 500; text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+.current-user { display: block; font-size: .75rem; color: var(--mat-sys-on-surface-variant); }

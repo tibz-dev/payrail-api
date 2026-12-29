@@ -1,1 +1,11 @@
-section { padding:var(--payrail-space-lg); overflow-wrap:anywhere; } article { padding-block:1rem; border-bottom:1px solid var(--mat-sys-outline-variant); } article a { display:block; margin-bottom:.5rem; }
+:host { display: block; }
+.page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem,3vw,2rem); }
+.back { margin-inline-start: -.75rem; margin-bottom: .65rem; }
+.panel { min-width: 0; background: var(--mat-sys-surface-container-lowest); }
+.panel { overflow: hidden; }
+.note { display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; margin-bottom: 1rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--payrail-radius); color: var(--mat-sys-on-surface-variant); }
+.note mat-icon { flex-shrink: 0; color: var(--mat-sys-primary); }
+.list-heading { padding: 1.25rem; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.list-heading p { margin: .3rem 0 0; color: var(--mat-sys-on-surface-variant); font-size: .85rem; }
+payrail-feedback-state { padding: 1rem; }

@@ -1,0 +1,9 @@
+<div class="table-wrap" tabindex="0" role="region" aria-label="Webhook deliveries">
+  <table mat-table [dataSource]="items()" aria-label="Webhook deliveries">
+    <ng-container matColumnDef="event"><th mat-header-cell *matHeaderCellDef>Event</th><td mat-cell *matCellDef="let item"><a [routerLink]="['/webhooks',item.id]">{{item.event_type}}</a><small>{{item.id}}</small></td></ng-container>
+    <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let item"><payrail-delivery-status [status]="item.status" /></td></ng-container>
+    <ng-container matColumnDef="attempts"><th mat-header-cell *matHeaderCellDef>Attempts</th><td mat-cell *matCellDef="let item">{{item.attempt_count}}</td></ng-container>
+    <ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Created</th><td mat-cell *matCellDef="let item">{{item.created_at|date:'medium'}}</td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row;columns:columns"></tr>
+  </table>
+</div>

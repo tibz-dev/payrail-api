@@ -1,0 +1,24 @@
+<section class="page" aria-labelledby="webhooks-title">
+  <payrail-page-header heading="Webhooks" headingId="webhooks-title" description="Review sandbox event delivery and retry history.">
+    <button mat-stroked-button (click)="refresh()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel">
+    <div class="heading">
+      <div><h2>Recent deliveries</h2>
+        @if(!state().loading&&!state().error){<p>{{filtered().length|number}} matching out of {{state().items.length|number}} recent deliveries</p>}
+        <p>The API returns up to the latest 100 deliveries.</p>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter recent deliveries">
+      <button mat-button [class.selected]="status()===''" [attr.aria-pressed]="status()===''" (click)="filterStatus('')">All</button>
+      @for(value of statuses;track value){<button mat-button [class.selected]="status()===value" [attr.aria-pressed]="status()===value" (click)="filterStatus(value)">{{labels[value]}}</button>}
+    </div>
+    @if(state().loading){<payrail-feedback-state kind="loading" title="Loading webhook deliveries" />}
+    @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load deliveries" actionLabel="Retry" (action)="refresh()" />}
+    @else if(!filtered().length){<payrail-feedback-state kind="empty" [title]="status()?'No matching deliveries':'No webhook deliveries yet'" />}
+    @else{
+      <payrail-webhook-table [items]="items()" />
+      <payrail-paginator [total]="filtered().length" [pageIndex]="page().pageIndex" [pageSize]="page().pageSize" (pageChange)="paginate($event)" />
+    }
+  </mat-card>
+</section>

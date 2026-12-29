@@ -1,5 +1,66 @@
-<section><a routerLink="/users">Back to users</a><h1>User details</h1>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading user" />}
-@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load user" actionLabel="Retry" (action)="retry()" />}
-@else if(state().item;as item){<h2>Account information</h2><dl><dt>Email</dt><dd>{{item.user.email}}</dd><dt>User ID</dt><dd>{{item.user.userId}}</dd><dt>Membership</dt><dd>{{item.user.status}}</dd><dt>Access</dt><dd>{{item.user.owner?'Owner':'Member'}}</dd><dt>Restricted</dt><dd>{{item.user.restricted?'Yes':'No'}}</dd><dt>Activation required</dt><dd>{{item.user.activationRequired?'Yes':'No'}}</dd></dl>@if(session.hasPermission('audit.read')){<a [routerLink]="['/users',item.user.userId,'restrictions']">View restriction history</a>}@if(session.hasPermission('merchant.manage')){<a routerLink="/devices" [queryParams]="{userId:item.user.userId}">View registered devices</a>}<h2>Assigned roles</h2><ul>@for(role of item.roles;track role){<li>{{role}}</li>}@empty{<li>No assigned roles</li>}</ul>@if(canManage()){@if(!item.user.restricted){<label for="block-until">Optional block expiry (local time)</label><input id="block-until" type="datetime-local" [ngModel]="blockUntil()" (ngModelChange)="blockUntil.set($event)" [disabled]="busy()||roleBusy()"><p>Leave blank for a block without expiry. This setting applies only to Block access.</p>}<payrail-user-actions [user]="item.user" [busy]="busy()||roleBusy()" (action)="manage($event)" /> @if(item.user.status==='ACTIVE'){<payrail-user-role-assignment [userIds]="[item.user.userId]" [disabled]="busy()" (pending)="roleBusy.set($event)" (changed)="retry()" />}}}
+<section class="details-page" aria-labelledby="user-title">
+  <a mat-button class="back" routerLink="/users"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to users</a>
+  <payrail-page-header heading="User details" headingId="user-title" description="Review workspace access, roles and account status.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading||busy()||roleBusy()"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+
+  @if(state().loading){
+    <mat-card appearance="outlined" class="panel"><payrail-feedback-state kind="loading" title="Loading user" /></mat-card>
+  } @else if(state().error){
+    <mat-card appearance="outlined" class="panel"><payrail-feedback-state kind="error" title="Unable to load user" actionLabel="Retry" (action)="retry()" /></mat-card>
+  } @else if(state().item;as item){
+    <div class="details-grid">
+      <mat-card appearance="outlined" class="panel">
+        <div class="profile">
+          <div class="avatar" aria-hidden="true"><mat-icon fontSet="material-symbols-outlined">person</mat-icon></div>
+          <div class="profile-copy">
+            <h2>{{item.user.email}}</h2>
+            <p>{{item.user.owner?'Workspace owner':'Workspace member'}} @if(item.user.userId===session.profile()?.userId){ · Your account }</p>
+            <payrail-membership-status [user]="item.user" />
+          </div>
+        </div>
+        <dl>
+          <div><dt>User ID</dt><dd class="identifier">{{item.user.userId}}</dd></div>
+          <div><dt>Membership</dt><dd>{{item.user.status==='ACTIVE'?'Active':'Disabled'}}</dd></div>
+          <div><dt>Restricted</dt><dd>{{item.user.restricted?'Yes':'No'}}</dd></div>
+          <div><dt>Activation required</dt><dd>{{item.user.activationRequired?'Yes':'No'}}</dd></div>
+        </dl>
+        @if(session.hasPermission('audit.read')||session.hasPermission('merchant.manage')){
+          <div class="related">
+            @if(session.hasPermission('audit.read')){
+              <a mat-stroked-button [routerLink]="['/users',item.user.userId,'restrictions']">Restriction history</a>
+            }
+            @if(session.hasPermission('merchant.manage')){
+              <a mat-stroked-button routerLink="/devices" [queryParams]="{userId:item.user.userId}">Registered devices</a>
+            }
+          </div>
+        }
+      </mat-card>
+
+      <div class="stack">
+        <mat-card appearance="outlined" class="panel">
+          <h2>Assigned roles</h2>
+          @if(item.roles.length){
+            <ul class="roles">@for(role of item.roles;track role){<li>{{role}}</li>}</ul>
+          } @else {<p class="muted">No assigned roles.</p>}
+          @if(canManage()&&item.user.status==='ACTIVE'){
+            <payrail-user-role-assignment [userIds]="[item.user.userId]" [disabled]="busy()" (pending)="roleBusy.set($event)" (changed)="retry()" />
+          }
+        </mat-card>
+        @if(canManage()){
+          <mat-card appearance="outlined" class="panel">
+            <payrail-user-actions [user]="item.user" [busy]="busy()||roleBusy()" (action)="manage($event)">
+            @if(!item.user.restricted){
+              <div class="expiry">
+                <label for="block-until">Optional block expiry (local time)</label>
+                <input id="block-until" type="datetime-local" [ngModel]="blockUntil()" (ngModelChange)="blockUntil.set($event)" [disabled]="busy()||roleBusy()" aria-describedby="expiry-help">
+                <p id="expiry-help" class="muted">Set this before selecting Block access. Leave blank for a block without expiry.</p>
+              </div>
+            }
+            </payrail-user-actions>
+          </mat-card>
+        }
+      </div>
+    </div>
+  }
 </section>

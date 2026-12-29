@@ -1,15 +1,17 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal,DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute,RouterLink,Router } from '@angular/router';
 import { toSignal,takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject,combineLatest,switchMap,filter,defer,finalize,catchError,of } from 'rxjs';
-import { FeedbackState,DialogService,NotificationService } from 'shared-ui';
+import {FeedbackState,DialogService,NotificationService,PageHeader} from 'shared-ui';
 import { PersonalSecurityStore } from '../../data-access/personal-security.store';
 import { SessionStatus } from '../../../devices/ui/session-status/session-status';
 import { MatButtonModule } from '@angular/material/button';
 import { SessionStore } from 'shared-core';
 import { PersonalSecurityApi } from '../../data-access/personal-security.api';
-@Component({selector:'payrail-personal-session-details',imports:[MatButtonModule,DatePipe,RouterLink,FeedbackState,SessionStatus],providers:[PersonalSecurityStore],templateUrl:'./personal-session-details.html',styleUrl:'./personal-session-details.scss'})
+@Component({selector:'payrail-personal-session-details',imports:[MatCardModule,MatIconModule,PageHeader,MatButtonModule,DatePipe,RouterLink,FeedbackState,SessionStatus],providers:[PersonalSecurityStore],templateUrl:'./personal-session-details.html',styleUrl:'./personal-session-details.scss'})
 export class PersonalSessionDetails {
  private readonly store=inject(PersonalSecurityStore);
  private readonly refresh=new BehaviorSubject(0);

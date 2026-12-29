@@ -1,12 +1,30 @@
-<section><a routerLink="/users">Back to users</a><h1>Invite user</h1>
-@if(created();as id){<p role="status">User created. Activation is required before sign-in. Email delivery depends on workspace email configuration.</p><a [routerLink]="['/users',id]">View user details</a>}
-@else if(loading()){<payrail-feedback-state kind="loading" title="Loading roles" />}
-@else if(loadError()){<payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="loadRoles()" />}
-@else if(!roles().length){<payrail-feedback-state kind="empty" title="No assignable roles" />}
-@else{<form [formGroup]="form" (ngSubmit)="submit()">
-<mat-form-field><mat-label>Email address</mat-label><input matInput type="email" formControlName="email" maxlength="255" autocomplete="email"><mat-error>Enter a valid email address.</mat-error></mat-form-field>
-<mat-form-field><mat-label>Workspace role</mat-label><mat-select formControlName="roleId">@for(role of roles();track role.id){<mat-option [value]="role.id">{{role.name}}</mat-option>}</mat-select><mat-error>Select a role.</mat-error></mat-form-field>
-<p>The selected role determines the user's workspace access. Existing accounts cannot be invited through this form.</p>
-@if(error()){<p role="alert">Unable to create invitation. Check the email, role and workspace configuration.</p>}
-<button mat-flat-button type="submit" [disabled]="busy()||form.invalid">{{busy()?'Creating…':'Create invitation'}}</button></form>}
+<section class="invitation-page" aria-labelledby="invite-title">
+  <a mat-button class="back" routerLink="/users"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to users</a>
+  <payrail-page-header heading="Invite user" headingId="invite-title" description="Add a member to your sandbox workspace." />
+  <mat-card appearance="outlined" class="panel">
+    @if(created();as id){
+      <mat-icon class="success" fontSet="material-symbols-outlined" aria-hidden="true">check_circle</mat-icon>
+      <h2>Invitation created</h2>
+      <p role="status">Activation is required before sign-in. Email delivery is not confirmed and depends on workspace email configuration.</p>
+      <div class="actions">
+        <a mat-flat-button [routerLink]="['/users',id]">View user details</a>
+        <a mat-stroked-button routerLink="/users">Back to users</a>
+      </div>
+    } @else if(loading()){
+      <payrail-feedback-state kind="loading" title="Loading roles" />
+    } @else if(loadError()){
+      <payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="loadRoles()" />
+    } @else if(!roles().length){
+      <payrail-feedback-state kind="empty" title="No assignable roles" message="An assignable role is required to create an invitation." actionLabel="Retry" (action)="loadRoles()" />
+    } @else {
+      <h2>Member information</h2>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline"><mat-label>Email address</mat-label><input matInput type="email" formControlName="email" maxlength="255" autocomplete="email" [readonly]="busy()"><mat-error>Enter a valid email address.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Workspace role</mat-label><mat-select formControlName="roleId">@for(role of roles();track role.id){<mat-option [value]="role.id">{{role.name}}</mat-option>}</mat-select><mat-error>Select a role.</mat-error></mat-form-field>
+        <div class="info"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon><p>The selected role determines workspace access. Existing accounts cannot be invited through this form.</p></div>
+        @if(error()){<p class="error" role="alert">Unable to create invitation. Check the email, role and workspace configuration.</p>}
+        <div class="actions"><button mat-flat-button type="submit" [disabled]="busy()||form.invalid">{{busy()?'Creating…':'Create invitation'}}</button><a mat-button routerLink="/users">Cancel</a></div>
+      </form>
+    }
+  </mat-card>
 </section>

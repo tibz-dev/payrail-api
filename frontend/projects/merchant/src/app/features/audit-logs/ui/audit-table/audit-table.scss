@@ -1,0 +1,11 @@
+.table-wrap { overflow-x: auto; }
+.table-wrap:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+table { width: 100%; min-width: 43rem; background: transparent; }
+th { background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface-variant); font-weight: 500; }
+td, th { padding: .75rem 1rem; }
+a { color: var(--mat-sys-primary); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+a:hover,a:focus-visible { text-decoration: underline; }
+.mat-column-event { min-width: 11rem; max-width: 19rem; overflow-wrap: anywhere; }
+.mat-column-resource { max-width: 12rem; overflow-wrap: anywhere; }
+.mat-column-actor { max-width: 16rem; overflow-wrap: anywhere; font-family: ui-monospace,monospace; font-size: .8rem; }
+.mat-column-created { white-space: nowrap; }

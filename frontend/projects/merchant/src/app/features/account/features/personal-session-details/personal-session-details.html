@@ -1,5 +1,13 @@
-<section><a routerLink="/account/sessions">Back to sessions</a><h1>Session details</h1>
+<section class="page" aria-labelledby="session-title">
+<a mat-button class="back" routerLink="/account/sessions"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to sessions</a>
+<payrail-page-header heading="Session details" headingId="session-title" description="Review session details and access status."><button mat-stroked-button type="button" (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button></payrail-page-header>
+<mat-card appearance="outlined" class="panel padded details-panel">
 @if(state().loading){<payrail-feedback-state kind="loading" title="Loading session" />}
 @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load session" actionLabel="Retry" (action)="retry()" />}
-@else if(state().item;as item){<h2>{{item.display_name}}</h2><dl><dt>Session ID</dt><dd>{{item.id}}</dd><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Device</dt><dd><a [routerLink]="['/account/devices',item.device_id]">{{item.device_id}}</a></dd><dt>Expires</dt><dd>{{item.expires_at|date:'medium'}}</dd><dt>Revoked</dt><dd>{{item.revoked_at?(item.revoked_at|date:'medium'):'Not revoked'}}</dd><dt>Status</dt><dd><payrail-session-status [status]="item.status" /></dd></dl>@if(current()?.sessionId===item.id){<p>Current session</p>}@if(current()?.sessionId&&(item.status==='UNEXPIRED'||item.status==='INVALIDATED')){<button mat-stroked-button [disabled]="busy()" (click)="revoke()">Revoke session</button>}}
+@else if(state().item;as item){
+<div class="identity"><div class="tile-icon"><mat-icon fontSet="material-symbols-outlined">history</mat-icon></div><div class="identity-copy"><h2>{{item.display_name}}</h2><payrail-session-status [status]="item.status" />@if(current()?.sessionId===item.id){<span class="role">Current session</span>}</div></div>
+<dl><div><dt>Session ID</dt><dd class="identifier">{{item.id}}</dd></div><div><dt>Device</dt><dd><a [routerLink]="['/account/devices',item.device_id]">{{item.device_id}}</a></dd></div><div><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></div><div><dt>Expires</dt><dd>{{item.expires_at|date:'medium'}}</dd></div><div><dt>Revoked</dt><dd>{{item.revoked_at?(item.revoked_at|date:'medium'):'Not revoked'}}</dd></div></dl>
+@if(current()?.sessionId&&(item.status==='UNEXPIRED'||item.status==='INVALIDATED')){<div class="actions"><button mat-stroked-button type="button" [disabled]="busy()" (click)="revoke()">Revoke session</button></div>}@else if(!current()?.sessionId){<div class="notice"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon><p>Session controls unavailable until a tracked current session is identified.</p></div>}
+}@else{<payrail-feedback-state kind="empty" title="Session not found" />}
+</mat-card>
 </section>

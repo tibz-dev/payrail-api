@@ -3,13 +3,15 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute,RouterLink } from '@angular/router';
 import { toSignal,takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject,combineLatest,map,switchMap,filter,defer,finalize } from 'rxjs';
-import { FeedbackState,DialogService,NotificationService } from 'shared-ui';
+import { FeedbackState,DialogService,NotificationService,PageHeader } from 'shared-ui';
 import { DeviceSessionsStore } from '../../data-access/device-sessions.store';
 import { SessionStatus } from '../../ui/session-status/session-status';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { SessionStore } from 'shared-core';
 import { DeviceSessionsApi } from '../../data-access/device-sessions.api';
-@Component({selector:'payrail-session-details',imports:[MatButtonModule,DatePipe,RouterLink,FeedbackState,SessionStatus],providers:[DeviceSessionsStore],templateUrl:'./session-details.html',styleUrl:'./session-details.scss'})
+@Component({selector:'payrail-session-details',imports:[MatCardModule,MatIconModule,PageHeader,MatButtonModule,DatePipe,RouterLink,FeedbackState,SessionStatus],providers:[DeviceSessionsStore],templateUrl:'./session-details.html',styleUrl:'./session-details.scss'})
 export class SessionDetails {
  private readonly store=inject(DeviceSessionsStore);
  private readonly route=inject(ActivatedRoute);

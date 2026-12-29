@@ -1,1 +1,10 @@
-.table-wrap { overflow-x:auto; }
+.table-wrap { overflow-x: auto; }
+.table-wrap:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+table { width: 100%; min-width: 31rem; background: transparent; }
+th { background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface-variant); font-weight: 500; }
+td, th { padding-inline: 1rem; }
+.mat-column-reference { max-width: 16rem; overflow-wrap: anywhere; }
+.mat-column-amount, .mat-column-status { white-space: nowrap; }
+td a { color: var(--mat-sys-primary); text-decoration: none; font-weight: 500; }
+td a:hover, td a:focus-visible { text-decoration: underline; text-underline-offset: .2rem; }
+td a:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }

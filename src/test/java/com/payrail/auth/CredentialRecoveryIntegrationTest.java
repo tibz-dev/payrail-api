@@ -19,6 +19,7 @@ class CredentialRecoveryIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
     @Autowired CredentialRecoveryController recovery;
+    @Autowired EmailVerificationController verification;
 
     private UUID user() {
         return jdbc.queryForObject("""
@@ -49,6 +50,29 @@ class CredentialRecoveryIntegrationTest {
         assertTrue(encoder.matches("New-test-password",jdbc.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,user)));
         assertEquals(1,jdbc.queryForObject("SELECT count(*)::integer FROM user_credential_tokens WHERE user_id=? AND consumed_at IS NOT NULL",Integer.class,user));
         assertThrows(ApiException.class,()->recovery.activate(new CredentialRecoveryController.RecoveryRequest(token,"Another-test-password")));
+    }
+
+    @Test
+    void verificationPreservesPasswordAndRejectsReplay() throws Exception {
+        UUID user=user();
+        jdbc.update("UPDATE users SET password_change_required=false,email_verification_required=true WHERE id=?",user);
+        String original=jdbc.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,user);
+        String link=token(user,"EMAIL_VERIFICATION",false);
+        verification.verify(new EmailVerificationController.VerificationRequest(link));
+        assertEquals(Boolean.FALSE,jdbc.queryForObject("SELECT email_verification_required FROM users WHERE id=?",Boolean.class,user));
+        assertEquals(original,jdbc.queryForObject("SELECT password_hash FROM users WHERE id=?",String.class,user));
+        assertThrows(ApiException.class,()->verification.verify(new EmailVerificationController.VerificationRequest(link)));
+    }
+
+    @Test
+    void verificationRejectsInvitationAndExpiredTokens() throws Exception {
+        UUID user=user();
+        String invitation=token(user,"ACTIVATION",false);
+        assertThrows(ApiException.class,()->verification.verify(new EmailVerificationController.VerificationRequest(invitation)));
+        jdbc.update("UPDATE users SET password_change_required=false,email_verification_required=true WHERE id=?",user);
+        String expired=token(user,"EMAIL_VERIFICATION",true);
+        assertThrows(ApiException.class,()->verification.verify(new EmailVerificationController.VerificationRequest(expired)));
+        assertEquals(Boolean.TRUE,jdbc.queryForObject("SELECT email_verification_required FROM users WHERE id=?",Boolean.class,user));
     }
 
     @Test

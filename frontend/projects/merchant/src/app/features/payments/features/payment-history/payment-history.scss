@@ -1,1 +1,9 @@
-section { margin-block:2rem; } ol { list-style:none; padding:0; } li { border-inline-start:2px solid var(--mat-sys-outline-variant); padding:1rem; } time { display:block; color:var(--mat-sys-on-surface-variant); margin-bottom:.5rem; }
+:host { display: block; min-width: 0; }
+section { margin: 0; }
+h2 { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+ol { list-style: none; padding: 0 .5rem; margin: 0 0 1rem; }
+li { position: relative; border-inline-start: 2px solid var(--mat-sys-outline-variant); padding: .15rem 0 1.35rem 1.25rem; }
+li::before { content: ''; position: absolute; inset-inline-start: -.35rem; top: .3rem; width: .55rem; height: .55rem; box-sizing: border-box; border: 2px solid var(--mat-sys-primary); background: var(--mat-sys-surface-container-lowest); border-radius: 50%; }
+li:last-child { padding-block-end: .5rem; }
+li > div { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+time { display: block; color: var(--mat-sys-on-surface-variant); margin-bottom: .5rem; font-size: .8rem; }

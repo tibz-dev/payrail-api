@@ -1,2 +1,52 @@
-<section><h1>Audit logs</h1><p>Security and administrative events in your workspace.</p><form [formGroup]="form" (ngSubmit)="apply()"><label>Event type<input formControlName="eventType" maxlength="120" placeholder="security.session_revoked"></label><label>Actor user ID<input formControlName="actorUserId" maxlength="36"></label><label>Target user ID<input formControlName="targetUserId" maxlength="36"></label><label>From (local time)<input type="datetime-local" formControlName="from"></label><label>To (exclusive, local time)<input type="datetime-local" formControlName="to"></label><div><button mat-flat-button type="submit">Apply filters</button> <button mat-button type="button" (click)="clear()">Clear</button></div>@if(error()){<p role="alert">{{error()}}</p>}</form>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading audit logs" />}@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load audit logs" actionLabel="Retry" (action)="retry()" />}@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/audit-logs',item.id]">{{item.event_type}}</a><p>{{item.resource_type}} · {{item.created_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No audit events found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}</section>
+<section class="page" aria-labelledby="audit-title">
+  <payrail-page-header heading="Audit logs" headingId="audit-title" description="Security and administrative events recorded in your workspace.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel filter-panel">
+    <h2>Filter events</h2>
+    <form [formGroup]="form" (ngSubmit)="apply()">
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Event type</mat-label><input matInput formControlName="eventType" maxlength="120" placeholder="security.session_revoked">
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Actor user ID</mat-label><input matInput formControlName="actorUserId" maxlength="36" placeholder="User UUID">
+          <mat-error>Enter a valid UUID.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Target user ID</mat-label><input matInput formControlName="targetUserId" maxlength="36" placeholder="User UUID">
+          <mat-error>Enter a valid UUID.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+          <mat-label>From (local time)</mat-label><input matInput type="datetime-local" formControlName="from">
+        </mat-form-field>
+        <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+          <mat-label>To (exclusive, local time)</mat-label><input matInput type="datetime-local" formControlName="to">
+        </mat-form-field>
+      </div>
+      @if(error()){<p class="error" role="alert">{{error()}}</p>}
+      <div class="actions"><button mat-flat-button type="submit"><mat-icon fontSet="material-symbols-outlined">filter_alt</mat-icon> Apply filters</button><button mat-button type="button" (click)="clear()">Clear filters</button></div>
+    </form>
+  </mat-card>
+  <mat-card appearance="outlined" class="panel results">
+    <div class="results-heading"><h2>Recorded events</h2>
+      @if(!state().loading&&!state().error){<p aria-live="polite">{{state().page.total | number}} matching {{state().page.total===1?'event':'events'}}</p>}
+    </div>
+    @if(state().loading){
+      <payrail-feedback-state kind="loading" title="Loading audit logs" />
+    } @else if(state().error){
+      <payrail-feedback-state kind="error" title="Unable to load audit logs" actionLabel="Retry" (action)="retry()" />
+    } @else {
+      @if(state().page.items.length){
+        <payrail-audit-table [items]="state().page.items" />
+      } @else if(state().page.total){
+        <payrail-feedback-state kind="empty" title="No events on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:state().query.pageSize,length:state().page.total})" />
+      } @else if(state().query.eventType||state().query.actorUserId||state().query.targetUserId||state().query.from||state().query.to){
+        <payrail-feedback-state kind="empty" title="No matching audit events" message="Try a different filter or date range." actionLabel="Clear filters" (action)="clear()" />
+      } @else {
+        <payrail-feedback-state kind="empty" title="No audit events found" />
+      }
+      @if(state().page.total){<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+    }
+  </mat-card>
+</section>

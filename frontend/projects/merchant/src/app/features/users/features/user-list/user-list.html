@@ -1,9 +1,68 @@
-<section><h1>Users</h1>@if(session.hasPermission('team.manage')&&session.hasPermission('roles.read')&&session.hasPermission('merchant.manage')){<a routerLink="/users/invite">Invite user</a>}<div class="filters">
-<mat-form-field><mat-label>Search email</mat-label><input matInput [formControl]="search" maxlength="100"></mat-form-field>
-<mat-form-field><mat-label>Membership status</mat-label><mat-select [value]="store.query().status" (selectionChange)="status($event.value)"><mat-option value="">All</mat-option><mat-option value="ACTIVE">Active</mat-option><mat-option value="DISABLED">Disabled</mat-option></mat-select></mat-form-field>
-<mat-form-field><mat-label>Restrictions</mat-label><mat-select [value]="store.query().restriction" (selectionChange)="restriction($event.value)"><mat-option value="all">All</mat-option><mat-option value="restricted">Restricted</mat-option><mat-option value="unrestricted">Unrestricted</mat-option></mat-select></mat-form-field>
-</div>
-@if(store.loading()){<payrail-feedback-state kind="loading" title="Loading users" />}
-@else if(store.error()){<payrail-feedback-state kind="error" title="Unable to load users" actionLabel="Retry" (action)="store.retry()" />}
-@else{@if(canManage()){<payrail-user-bulk-actions [count]="selected().length" [busy]="busy()||roleBusy()" (action)="execute($event)" (clear)="select([])" />}@if(canManage()&&selected().length){<payrail-user-role-assignment [userIds]="selected()" [disabled]="busy()" (pending)="roleBusy.set($event)" (changed)="roleChanged()" />}<payrail-user-table [items]="store.page().items" [selectable]="canManage()" [currentUser]="session.profile()?.userId" [selected]="selected()" [busy]="busy()||roleBusy()" (selectionChange)="select($event)" /> @if(!store.page().items.length){<payrail-feedback-state kind="empty" title="No users found" />}<payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" (pageChange)="paginate($event)" />}
+<section class="users-page" aria-labelledby="users-title">
+  <payrail-page-header heading="Users" headingId="users-title" description="Manage workspace membership and permissions.">
+    <button mat-stroked-button (click)="refresh()" [disabled]="locked()||store.loading()">
+      <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh
+    </button>
+    @if(session.hasPermission('team.manage')&&session.hasPermission('roles.read')&&session.hasPermission('merchant.manage')){
+      <a mat-flat-button routerLink="/users/invite"><mat-icon fontSet="material-symbols-outlined">person_add</mat-icon> Invite user</a>
+    }
+  </payrail-page-header>
+
+  <mat-card appearance="outlined" class="directory">
+    <div class="directory-heading">
+      <div>
+        <h2>Workspace members</h2>
+        @if(!store.loading()&&!store.error()){
+          <p aria-live="polite">{{store.page().total | number}} matching {{store.page().total===1?'member':'members'}}</p>
+        }
+      </div>
+      @if(search.value||store.query().status||store.query().restriction!=='all'){
+        <button mat-button (click)="clearFilters()" [disabled]="locked()">Clear filters</button>
+      }
+    </div>
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search email</mat-label>
+        <mat-icon matPrefix fontSet="material-symbols-outlined">search</mat-icon>
+        <input matInput [formControl]="search" maxlength="100" [readonly]="locked()" placeholder="name@example.com">
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Membership status</mat-label>
+        <mat-select [value]="store.query().status" [disabled]="locked()" (selectionChange)="status($event.value)">
+          <mat-option value="">All statuses</mat-option><mat-option value="ACTIVE">Active</mat-option><mat-option value="DISABLED">Disabled</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Restrictions</mat-label>
+        <mat-select [value]="store.query().restriction" [disabled]="locked()" (selectionChange)="restriction($event.value)">
+          <mat-option value="all">All</mat-option><mat-option value="restricted">Restricted</mat-option><mat-option value="unrestricted">Unrestricted</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if(store.loading()){
+      <payrail-feedback-state kind="loading" title="Loading users" />
+    } @else if(store.error()){
+      <payrail-feedback-state kind="error" title="Unable to load users" actionLabel="Retry" (action)="refresh()" />
+    } @else {
+      @if(canManage()&&selected().length){
+        <div class="selection">
+          <payrail-user-bulk-actions [count]="selected().length" [busy]="locked()" (action)="execute($event)" (clear)="select([])" />
+          <payrail-user-role-assignment [userIds]="selected()" [disabled]="busy()" (pending)="roleBusy.set($event)" (changed)="roleChanged()" />
+        </div>
+      }
+      @if(store.page().items.length){
+        <payrail-user-table [items]="store.page().items" [selectable]="canManage()" [currentUser]="session.profile()?.userId" [selected]="selected()" [busy]="locked()" (selectionChange)="select($event)" />
+      } @else if(store.query().search||store.query().status||store.query().restriction!=='all'){
+        <payrail-feedback-state kind="empty" title="No matching users" message="Try a different email or filter." actionLabel="Clear filters" (action)="clearFilters()" />
+      } @else if(store.page().total){
+        <payrail-feedback-state kind="empty" title="No users on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:store.query().pageSize,length:store.page().total})" />
+      } @else {
+        <payrail-feedback-state kind="empty" title="No workspace members found" />
+      }
+      @if(store.page().total){
+        <payrail-paginator [total]="store.page().total" [pageIndex]="store.query().pageIndex" [pageSize]="store.query().pageSize" [disabled]="locked()" (pageChange)="paginate($event)" />
+      }
+    }
+  </mat-card>
 </section>

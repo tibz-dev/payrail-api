@@ -1,19 +1,23 @@
 import { Component,inject,signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
 import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { PageEvent } from '@angular/material/paginator';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject,switchMap } from 'rxjs';
 import { DEFAULT_PAGE,PAGE_SIZES,PageSize } from 'shared-core';
-import { FeedbackState,Paginator } from 'shared-ui';
+import { FeedbackState,Paginator,PageHeader } from 'shared-ui';
 import { AuditQuery } from '../../data-access/audit.api';
 import { AuditStore } from '../../data-access/audit.store';
+import { AuditTable } from '../../ui/audit-table/audit-table';
 const filters={eventType:'',actorUserId:'',targetUserId:'',from:'',to:''};
 const initial:AuditQuery={...DEFAULT_PAGE,...filters};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-@Component({selector:'payrail-audit-list',imports:[DatePipe,RouterLink,ReactiveFormsModule,MatButtonModule,FeedbackState,Paginator],providers:[AuditStore],templateUrl:'./audit-list.html',styleUrl:'./audit-list.scss'})
+@Component({selector:'payrail-audit-list',imports:[DecimalPipe,ReactiveFormsModule,MatButtonModule,MatCardModule,MatIconModule,MatFormFieldModule,MatInputModule,FeedbackState,Paginator,PageHeader,AuditTable],providers:[AuditStore],templateUrl:'./audit-list.html',styleUrl:'./audit-list.scss'})
 export class AuditList {
  private readonly store=inject(AuditStore);
  private readonly requests=new BehaviorSubject(initial);

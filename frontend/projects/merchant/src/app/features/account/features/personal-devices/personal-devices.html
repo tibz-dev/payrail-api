@@ -1,5 +1,17 @@
-<section><a routerLink="/account/security">Back to security settings</a><h1>Your devices</h1><p>Records in your current workspace.</p>
+<section class="page" aria-labelledby="devices-title">
+<a mat-button class="back" routerLink="/account/security"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to security settings</a>
+<payrail-page-header heading="Your devices" headingId="devices-title" description="Registered devices associated with your account in this workspace."><button mat-stroked-button type="button" (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button></payrail-page-header>
+
+<mat-card appearance="outlined" class="panel">
+<div class="list-heading"><h2>Registered devices</h2>@if(!state().loading&&!state().error){<p aria-live="polite">{{state().page.total}} devices</p>}</div>
 @if(state().loading){<payrail-feedback-state kind="loading" title="Loading devices" />}
 @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load devices" actionLabel="Retry" (action)="retry()" />}
-@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/account','devices',item.id]">{{item.display_name}}</a><p>{{item.blocked_at?'Blocked':'Unblocked'}} · Last seen: {{item.last_seen_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No devices found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+@else {
+@if(state().page.items.length){
+<div class="records">@for(item of state().page.items;track item.id){<article class="record "><div class="record-name"><a [routerLink]="['/account','devices',item.id]">{{item.display_name}}</a></div><payrail-device-status [blocked]="!!item.blocked_at" /><p>Last seen: {{(item.last_seen_at|date:'medium')||'Not recorded'}}</p><a mat-icon-button [routerLink]="['/account','devices',item.id]" [attr.aria-label]="'View details for '+item.display_name"><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a></article>}</div>
+}@else if(state().page.total){<payrail-feedback-state kind="empty" title="No devices on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:state().query.pageSize,length:state().page.total})" />}
+@else{<payrail-feedback-state kind="empty" title="No devices found" />}
+@if(state().page.total){<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+}
+</mat-card>
 </section>

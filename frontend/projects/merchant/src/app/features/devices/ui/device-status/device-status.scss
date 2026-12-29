@@ -1,0 +1,2 @@
+.badge { display: inline-flex; padding: .25rem .65rem; border-radius: 1rem; background: color-mix(in srgb,var(--payrail-success) 11%,transparent); color: var(--payrail-success); font: var(--mat-sys-label-medium); white-space: nowrap; }
+.badge.blocked { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }

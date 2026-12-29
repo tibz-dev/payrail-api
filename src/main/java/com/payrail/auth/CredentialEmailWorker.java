@@ -72,9 +72,19 @@ public class CredentialEmailWorker {
                 cipher.updateAAD(row.get("token_id").toString().getBytes(StandardCharsets.UTF_8));
                 String token=new String(cipher.doFinal(Arrays.copyOfRange(payload,12,payload.length)),StandardCharsets.UTF_8);
                 if(!token.matches("[A-Za-z0-9_-]{43}")) throw new IllegalStateException("Invalid payload");
-                boolean activation="ACTIVATION".equals(row.get("purpose"));
-                String link=origin+(activation?"/activate":"/reset-password")+"#token="+token;
-                String subject=activation?"Activate your PayRail account":"Reset your PayRail password";
+                String purpose=(String)row.get("purpose");
+                String route=switch(purpose) {
+                    case "EMAIL_VERIFICATION" -> "/verify-email";
+                    case "ACTIVATION" -> "/activate";
+                    case "PASSWORD_RESET" -> "/reset-password";
+                    default -> throw new IllegalStateException("Unknown credential purpose");
+                };
+                String link=origin+route+"#token="+token;
+                String subject=switch(purpose) {
+                    case "EMAIL_VERIFICATION" -> "Verify your PayRail email";
+                    case "ACTIVATION" -> "Activate your PayRail account";
+                    default -> "Reset your PayRail password";
+                };
                 String body=subject+"\n\nOpen this single-use link: "+link+"\n\nIf you did not request this, ignore this email.";
                 String request=json.writeValueAsString(Map.of("from",from,"to",List.of(row.get("email")),"subject",subject,"text",body));
                 var response=http.send(HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))

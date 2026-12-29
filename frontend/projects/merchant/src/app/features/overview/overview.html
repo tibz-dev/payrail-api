@@ -1,6 +1,90 @@
-<section>
-  <h1>Overview</h1>
-  <p>Welcome to {{ profile()?.workspace?.businessName }}.</p>
-  <p>Signed in as {{ profile()?.email }}</p>
-  <p>Dashboard metrics are not available yet.</p>
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <payrail-page-header heading="Overview" headingId="dashboard-title" [description]="'Welcome to ' + (profile()?.workspace?.businessName || 'your workspace') + '.'">
+    @if (canReadPayments()) {
+      <button mat-stroked-button (click)="store.refresh()" [disabled]="store.state().kind === 'loading'">
+        <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh
+      </button>
+    }
+  </payrail-page-header>
+
+  <div class="sandbox-note">
+    <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">science</mat-icon>
+    <div><strong>Sandbox workspace</strong><span>All transactions here are simulated. No real funds are processed.</span></div>
+  </div>
+
+  @if (canReadPayments()) {
+    @if (store.state(); as state) {
+      @switch (state.kind) {
+        @case ('loading') {
+          <payrail-feedback-state kind="loading" title="Loading dashboard" />
+        }
+        @case ('error') {
+          <payrail-feedback-state kind="error" title="Unable to load payments" message="Your dashboard data could not be retrieved." actionLabel="Retry" (action)="store.refresh()" />
+        }
+        @case ('unavailable') {
+          <p role="status">Payment statistics are unavailable for this session.</p>
+        }
+        @case ('ready') {
+          <div class="section-heading">
+            <h2>Payment summary</h2>
+            <span class="timestamp">Updated {{ state.loadedAt | date:'shortTime' }}</span>
+          </div>
+          <div class="metrics">
+            <a class="metric-link" routerLink="/payments"><payrail-metric-card label="Total payments" [value]="state.data.total" icon="receipt_long" /></a>
+            <a class="metric-link" routerLink="/payments" [queryParams]="{status:'SUCCESS'}"><payrail-metric-card label="Successful" [value]="state.data.successful" icon="check_circle" tone="success" /></a>
+            <a class="metric-link" routerLink="/payments" [queryParams]="{status:'PENDING'}"><payrail-metric-card label="Pending" [value]="state.data.pending" icon="schedule" tone="warning" /></a>
+            <a class="metric-link" routerLink="/payments" [queryParams]="{status:'FAILED'}"><payrail-metric-card label="Failed" [value]="state.data.failed" icon="error" tone="error" /></a>
+          </div>
+
+          <div class="content-grid">
+            <mat-card appearance="outlined" class="panel">
+              <div class="panel-heading">
+                <div><h2>Recent payments</h2><p>Latest {{ state.data.recent.length }} sandbox transactions</p></div>
+                <a mat-button routerLink="/payments">View all <mat-icon fontSet="material-symbols-outlined" iconPositionEnd>arrow_forward</mat-icon></a>
+              </div>
+              @if (state.data.recent.length) {
+                <payrail-payment-table [items]="state.data.recent" />
+              } @else {
+                <payrail-feedback-state kind="empty" title="No payments yet" message="Your sandbox activity will appear here." />
+              }
+            </mat-card>
+
+            <mat-card appearance="outlined" class="panel">
+              <div class="panel-heading"><div><h2>Recent status mix</h2><p>Latest {{ state.data.recent.length }} payments only</p></div></div>
+              @if (state.data.recent.length) {
+                <div class="status-list">
+                  @for (entry of breakdown(); track entry.status) {
+                    <div class="status-row">
+                      <div class="status-label"><span>{{ entry.label }}</span><strong>{{ entry.count }}</strong></div>
+                      <div class="track" aria-hidden="true"><div class="bar" [attr.data-status]="entry.status" [style.width.%]="entry.percent"></div></div>
+                    </div>
+                  }
+                </div>
+              } @else { <p class="muted">No recent activity to compare.</p> }
+            </mat-card>
+          </div>
+        }
+      }
+    }
+  } @else {
+    <mat-card appearance="outlined" class="panel"><h2>Workspace access</h2><p class="muted">Your role does not include permission to view payment statistics.</p></mat-card>
+  }
+
+  <h2 class="quick-heading">Workspace shortcuts</h2>
+  <div class="shortcuts">
+    @if (profile()?.permissions?.includes('team.read')) {
+      <a routerLink="/users"><mat-icon fontSet="material-symbols-outlined">group</mat-icon><span><strong>Team</strong><small>View workspace users</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    }
+    @if (profile()?.permissions?.includes('api_keys.read')) {
+      <a routerLink="/api-keys"><mat-icon fontSet="material-symbols-outlined">key</mat-icon><span><strong>API keys</strong><small>Manage sandbox credentials</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    }
+    @if (profile()?.permissions?.includes('webhooks.read')) {
+      <a routerLink="/webhooks"><mat-icon fontSet="material-symbols-outlined">webhook</mat-icon><span><strong>Webhooks</strong><small>Review event delivery</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    }
+    <a routerLink="/notifications"><mat-icon fontSet="material-symbols-outlined">notifications</mat-icon><span><strong>Notifications</strong><small>Review workspace updates</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    <a routerLink="/account"><mat-icon fontSet="material-symbols-outlined">manage_accounts</mat-icon><span><strong>My account</strong><small>Manage your profile</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    @if (profile()?.permissions?.includes('merchant.manage')) {
+      <a routerLink="/devices"><mat-icon fontSet="material-symbols-outlined">devices</mat-icon><span><strong>Devices</strong><small>Review workspace devices</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    }
+  </div>
 </section>

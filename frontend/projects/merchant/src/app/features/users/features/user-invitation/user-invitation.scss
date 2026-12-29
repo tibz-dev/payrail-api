@@ -1,1 +1,15 @@
-section { padding:var(--payrail-space-lg); } form { display:grid; gap:1rem; max-width:32rem; } button { justify-self:start; }
+:host { display: block; }
+.invitation-page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem,3vw,2rem); }
+.back { margin-inline-start: -.75rem; margin-bottom: .65rem; }
+.panel { max-width: 40rem; padding: 1.5rem; gap: 1rem; background: var(--mat-sys-surface-container-lowest); }
+h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+p { margin: 0; color: var(--mat-sys-on-surface-variant); }
+form { display: grid; gap: .7rem; }
+mat-form-field { width: 100%; }
+.info { display: flex; align-items: flex-start; gap: .65rem; padding: .85rem; border-radius: .6rem; background: var(--mat-sys-surface-container); }
+.info mat-icon { flex-shrink: 0; color: var(--mat-sys-primary); }
+.info p { font-size: .85rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .35rem; }
+.success { color: var(--payrail-success); }
+.error { color: var(--mat-sys-error); }
+@media(max-width:480px) { .panel { padding: 1rem; } }

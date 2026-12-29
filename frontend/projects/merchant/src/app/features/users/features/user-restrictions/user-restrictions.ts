@@ -1,3 +1,6 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute,RouterLink } from '@angular/router';
@@ -5,9 +8,9 @@ import { toSignal,toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest,switchMap,defer,map,catchError,of,startWith } from 'rxjs';
 import { DEFAULT_PAGE,PAGE_SIZES,PageSize,PageQuery } from 'shared-core';
 import { PageEvent } from '@angular/material/paginator';
-import { FeedbackState,Paginator } from 'shared-ui';
+import { FeedbackState,Paginator,PageHeader } from 'shared-ui';
 import { UserRestrictionsApi } from '../../data-access/user-restrictions.api';
-@Component({selector:'payrail-user-restrictions',imports:[DatePipe,RouterLink,FeedbackState,Paginator],templateUrl:'./user-restrictions.html',styleUrl:'./user-restrictions.scss'})
+@Component({selector:'payrail-user-restrictions',imports:[MatButtonModule,MatCardModule,MatIconModule,PageHeader,DatePipe,RouterLink,FeedbackState,Paginator],templateUrl:'./user-restrictions.html',styleUrl:'./user-restrictions.scss'})
 export class UserRestrictions {
  private readonly api=inject(UserRestrictionsApi);
  private readonly route=inject(ActivatedRoute);

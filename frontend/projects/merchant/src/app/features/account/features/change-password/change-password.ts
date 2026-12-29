@@ -1,14 +1,16 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal,DestroyRef } from '@angular/core';
 import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
 import { Router,RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { defer,finalize } from 'rxjs';
-import { PasswordField,NotificationService } from 'shared-ui';
+import {PasswordField,NotificationService,PageHeader} from 'shared-ui';
 import { SessionStore } from 'shared-core';
 import { payrailPassword } from '../../../auth/data-access/password.validator';
 import { AccountApi } from '../../data-access/account.api';
-@Component({selector:'payrail-change-password',imports:[RouterLink,ReactiveFormsModule,MatButtonModule,PasswordField],templateUrl:'./change-password.html',styleUrl:'./change-password.scss'})
+@Component({selector:'payrail-change-password',imports:[MatCardModule,MatIconModule,PageHeader,RouterLink,ReactiveFormsModule,MatButtonModule,PasswordField],templateUrl:'./change-password.html',styleUrl:'./change-password.scss'})
 export class ChangePassword {
  private readonly api=inject(AccountApi);
  private readonly session=inject(SessionStore);

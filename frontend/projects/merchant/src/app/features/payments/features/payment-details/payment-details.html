@@ -1,8 +1,37 @@
-<section><a routerLink="/payments" queryParamsHandling="preserve">Back to payments</a><h1>Payment details</h1>
-@if (state().loading) { <payrail-feedback-state kind="loading" title="Loading payment" /> }
-@else if (state().error) { <payrail-feedback-state kind="error" title="Payment unavailable" message="The payment could not be loaded." /> }
-@else if (state().item; as item) {
-<dl><dt>Payment ID</dt><dd>{{ item.id }}</dd><dt>Reference</dt><dd>{{ item.reference }}</dd><dt>Status</dt><dd><payrail-payment-status [status]="item.status" /></dd><dt>Amount</dt><dd><payrail-payment-amount [minor]="item.amount" [currency]="item.currency" /></dd><dt>Created</dt><dd>{{ item.createdAt | date:'medium' }}</dd><dt>Expires</dt><dd>{{ item.expiresAt | date:'medium' }}</dd></dl>
-<payrail-payment-history [paymentId]="item.id" />
-}
+<section class="details-page" aria-labelledby="payment-title">
+  <a mat-button class="back" routerLink="/payments" queryParamsHandling="preserve">
+    <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to payments
+  </a>
+  <payrail-page-header heading="Payment details" headingId="payment-title" description="Review a sandbox payment and its status history.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading">
+      <mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh
+    </button>
+  </payrail-page-header>
+  @if (state().loading) {
+    <mat-card appearance="outlined" class="panel"><payrail-feedback-state kind="loading" title="Loading payment" /></mat-card>
+  } @else if (state().error) {
+    <mat-card appearance="outlined" class="panel">
+      <payrail-feedback-state kind="error" title="Payment unavailable" message="The payment could not be loaded." actionLabel="Retry" (action)="retry()" />
+    </mat-card>
+  } @else if (state().item; as item) {
+    <div class="detail-grid">
+      <mat-card appearance="outlined" class="panel summary">
+        <h2>Payment overview</h2>
+        <div class="amount">
+          <span>Amount</span>
+          <strong><payrail-payment-amount [minor]="item.amount" [currency]="item.currency" /></strong>
+          <payrail-payment-status [status]="item.status" />
+        </div>
+        <dl>
+          <div><dt>Reference</dt><dd>{{ item.reference }}</dd></div>
+          <div><dt>Payment ID</dt><dd class="identifier">{{ item.id }}</dd></div>
+          <div><dt>Created</dt><dd>{{ item.createdAt | date:'medium' }}</dd></div>
+          <div><dt>Expires</dt><dd>{{ item.expiresAt | date:'medium' }}</dd></div>
+        </dl>
+      </mat-card>
+      <mat-card appearance="outlined" class="panel timeline">
+        <payrail-payment-history [paymentId]="item.id" />
+      </mat-card>
+    </div>
+  }
 </section>

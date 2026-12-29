@@ -1,1 +1,11 @@
-.table-wrap { overflow-x:auto; } table { width:100%; }
+.table-wrap { overflow-x: auto; }
+.table-wrap:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
+table { width: 100%; min-width: 38rem; background: transparent; }
+th { background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface-variant); font-weight: 500; }
+td, th { padding: .75rem 1rem; }
+a { color: var(--mat-sys-primary); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+a:hover, a:focus-visible { text-decoration: underline; }
+small { display: block; color: var(--mat-sys-on-surface-variant); font-size: .75rem; margin-top: .25rem; }
+.mat-column-name { min-width: 9rem; max-width: 17rem; }
+.mat-column-user { max-width: 15rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .8rem; }
+.mat-column-seen { white-space: nowrap; }

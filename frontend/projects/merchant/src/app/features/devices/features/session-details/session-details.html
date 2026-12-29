@@ -1,5 +1,39 @@
-<section><a [routerLink]="['/devices',id(),'sessions']">Back to sessions</a><h1>Session details</h1>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading session" />}
-@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load session" actionLabel="Retry" (action)="retry()" />}
-@else if(state().item;as item){<dl><dt>Session ID</dt><dd>{{item.id}}</dd><dt>Device ID</dt><dd>{{item.device_id}}</dd><dt>User ID</dt><dd>{{item.user_id}}</dd><dt>Status</dt><dd><payrail-session-status [status]="item.status" /></dd><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Expires</dt><dd>{{item.expires_at|date:'medium'}}</dd><dt>Revoked at</dt><dd>{{item.revoked_at?(item.revoked_at|date:'medium'):'Not revoked'}}</dd></dl>@if(canRevoke()){<button mat-stroked-button [disabled]="busy()" (click)="revoke()">Revoke session</button>}<p>Session status is a snapshot, not a guarantee of current authorization.</p>}
+<section class="page" aria-labelledby="session-title">
+  <a mat-button class="back" [routerLink]="['/devices',id(),'sessions']" queryParamsHandling="preserve"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to sessions</a>
+  <payrail-page-header heading="Session details" headingId="session-title" description="Review the status and lifecycle of a workspace session.">
+    <button mat-stroked-button (click)="retry()" [disabled]="state().loading||busy()"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+  </payrail-page-header>
+  @if(state().loading){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="loading" title="Loading session" /></mat-card>
+  } @else if(state().error){
+    <mat-card appearance="outlined" class="panel padded"><payrail-feedback-state kind="error" title="Unable to load session" actionLabel="Retry" (action)="retry()" /></mat-card>
+  } @else if(state().item;as item){
+    <div class="detail-grid">
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Session information</h2>
+        <payrail-session-status [status]="item.status" />
+        <dl>
+          <div><dt>Session ID</dt><dd class="identifier">{{item.id}}</dd></div>
+          <div><dt>Device ID</dt><dd class="identifier"><a [routerLink]="['/devices',item.device_id]" queryParamsHandling="preserve">{{item.device_id}}</a></dd></div>
+          <div><dt>User ID</dt><dd class="identifier">{{item.user_id}}</dd></div>
+        </dl>
+      </mat-card>
+      <mat-card appearance="outlined" class="panel padded">
+        <h2>Session lifecycle</h2>
+        <dl>
+          <div><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></div>
+          <div><dt>Expires</dt><dd>{{item.expires_at|date:'medium'}}</dd></div>
+          <div><dt>Revoked at</dt><dd>{{item.revoked_at?(item.revoked_at|date:'medium'):'Not revoked'}}</dd></div>
+        </dl>
+        <p class="note">Session status is a snapshot, not a guarantee of current authorization.</p>
+        @if(canRevoke()){
+          <div class="management">
+            <h3>Session access</h3>
+            <p>The user will need to sign in again. Revocation requires confirmation and a reason.</p>
+            <button mat-stroked-button [disabled]="busy()" (click)="revoke()">Revoke session</button>
+          </div>
+        }
+      </mat-card>
+    </div>
+  }
 </section>

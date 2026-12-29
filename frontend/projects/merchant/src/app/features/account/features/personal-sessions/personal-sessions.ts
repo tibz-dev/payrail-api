@@ -1,3 +1,5 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal,DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink,Router } from '@angular/router';
@@ -5,13 +7,13 @@ import { toSignal,takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject,switchMap,filter,defer,finalize,catchError,of } from 'rxjs';
 import { DEFAULT_PAGE,PAGE_SIZES,PageSize,PageQuery } from 'shared-core';
 import { PageEvent } from '@angular/material/paginator';
-import { FeedbackState,Paginator,DialogService,NotificationService } from 'shared-ui';
+import {FeedbackState,Paginator,DialogService,NotificationService,PageHeader} from 'shared-ui';
 import { PersonalSecurityStore } from '../../data-access/personal-security.store';
 import { SessionStatus } from '../../../devices/ui/session-status/session-status';
 import { MatButtonModule } from '@angular/material/button';
 import { SessionStore } from 'shared-core';
 import { PersonalSecurityApi } from '../../data-access/personal-security.api';
-@Component({selector:'payrail-personal-sessions',imports:[MatButtonModule,DatePipe,RouterLink,FeedbackState,Paginator,SessionStatus],providers:[PersonalSecurityStore],templateUrl:'./personal-sessions.html',styleUrl:'./personal-sessions.scss'})
+@Component({selector:'payrail-personal-sessions',imports:[MatCardModule,MatIconModule,PageHeader,MatButtonModule,DatePipe,RouterLink,FeedbackState,Paginator,SessionStatus],providers:[PersonalSecurityStore],templateUrl:'./personal-sessions.html',styleUrl:'./personal-sessions.scss'})
 export class PersonalSessions {
  private readonly store=inject(PersonalSecurityStore);
  private readonly requests=new BehaviorSubject<PageQuery>(DEFAULT_PAGE);
@@ -34,7 +36,7 @@ export class PersonalSessions {
  filter(result=>!!result),
  switchMap(()=>defer(()=>this.api.revokeAll())),
  takeUntilDestroyed(this.destroy),finalize(()=>this.busy.set(false))
- ).subscribe({next:()=>{this.notifications.success('Session revocation completed.');if(true){this.session.clear();void this.router.navigate(['/login'],{replaceUrl:true});}else this.retry();},error:()=>this.notifications.error('Unable to revoke sessions.')});
+ ).subscribe({next:()=>{this.notifications.success('Session revocation completed.');this.session.clear();void this.router.navigate(['/login'],{replaceUrl:true});},error:()=>this.notifications.error('Unable to revoke sessions.')});
  }
  retry(){this.requests.next(this.requests.value);}
 }

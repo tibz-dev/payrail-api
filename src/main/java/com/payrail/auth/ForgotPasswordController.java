@@ -38,6 +38,13 @@ public class ForgotPasswordController {
         requestRecovery(request, true);
     }
 
+    @PostMapping("/api/v1/auth/resend-verification")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Transactional
+    public void resendVerification(@RequestBody Request request) {
+        requestRecovery(request, true);
+    }
+
     private void requestRecovery(Request request, boolean activation) {
         if (encodedKey.isBlank() || request.email() == null || request.email().length() > 255) return;
         String email = request.email().trim().toLowerCase(Locale.ROOT);
@@ -54,11 +61,15 @@ public class ForgotPasswordController {
             """, Integer.class, hash(email));
         if (counts.get(0) > 3) return;
         var users = jdbc.queryForList("""
-            SELECT id, credential_version, password_change_required FROM users WHERE lower(email) = ? FOR UPDATE
+            SELECT id, credential_version, password_change_required, email_verification_required FROM users WHERE lower(email) = ? FOR UPDATE
             """, email);
         if (users.size() != 1) return;
         UUID user = (UUID) users.get(0).get("id");
         long version = ((Number) users.get(0).get("credential_version")).longValue();
+        if (Boolean.TRUE.equals(users.get(0).get("email_verification_required"))) {
+            issuer.issueEmailVerification(user, version);
+            return;
+        }
         if (activation && !Boolean.TRUE.equals(users.get(0).get("password_change_required"))) return;
         issuer.issue(user, version, activation);
     }

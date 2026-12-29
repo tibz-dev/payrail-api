@@ -1,1 +1,17 @@
-section { padding:var(--payrail-space-lg); } dl { display:grid; gap:.5rem; } dt { color:var(--mat-sys-on-surface-variant); } dd { margin:0 0 1rem; overflow-wrap:anywhere; }
+:host { display: block; }
+.details-page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2rem); }
+.back { margin-inline-start: -.75rem; margin-bottom: .65rem; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem; align-items: start; }
+.panel { min-width: 0; padding: 1.25rem; gap: 1rem; background: var(--mat-sys-surface-container-lowest); }
+h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.amount { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; padding: 1rem; border-radius: .65rem; background: var(--mat-sys-surface-container); }
+.amount > span { flex: 0 0 100%; color: var(--mat-sys-on-surface-variant); font-size: .8rem; }
+.amount strong { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.35; font-weight: 600; min-width: 0; overflow-x: auto; }
+.amount payrail-payment-status { margin-inline-start: auto; }
+dl { display: grid; gap: 1rem; margin: 0; }
+dl > div { border-bottom: 1px solid var(--mat-sys-outline-variant); padding-block-end: .85rem; }
+dl > div:last-child { border: 0; padding-block-end: 0; }
+dt { color: var(--mat-sys-on-surface-variant); font-size: .8rem; }
+dd { margin: .3rem 0 0; overflow-wrap: anywhere; }
+.identifier { font-family: ui-monospace, monospace; font-size: .8rem; }
+@media (max-width: 990px) { .detail-grid { grid-template-columns: 1fr; } }

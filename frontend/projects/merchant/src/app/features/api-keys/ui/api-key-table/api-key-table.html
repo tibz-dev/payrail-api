@@ -1,0 +1,10 @@
+<div class="table-wrap" tabindex="0" role="region" aria-label="Sandbox API keys">
+  <table mat-table [dataSource]="items()" aria-label="API keys">
+    <ng-container matColumnDef="key"><th mat-header-cell *matHeaderCellDef>Key</th><td mat-cell *matCellDef="let item"><code>{{item.prefix}}••••{{item.lastFour}}</code></td></ng-container>
+    <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let item"><span class="badge" [class.active]="item.status==='ACTIVE'">{{item.status==='ACTIVE'?'Active':'Revoked'}}</span></td></ng-container>
+    <ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Created</th><td mat-cell *matCellDef="let item">{{item.createdAt|date:'medium'}}</td></ng-container>
+    <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef>Actions</th><td mat-cell *matCellDef="let item">@if(item.status==='ACTIVE'){<button mat-stroked-button [disabled]="busy()" [attr.aria-label]="'Revoke key ending in '+item.lastFour" (click)="requestRevoke(item)">Revoke</button>}</td></ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row;columns:columns()"></tr>
+  </table>
+</div>

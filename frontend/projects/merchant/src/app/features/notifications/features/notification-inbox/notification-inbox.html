@@ -1,2 +1,36 @@
-<section><h1>Notifications</h1><p>Updates for your current workspace.</p><div class="actions"><button mat-stroked-button [disabled]="busy()" [attr.aria-pressed]="!state().query.unreadOnly" (click)="unreadOnly(false)">All</button><button mat-stroked-button [disabled]="busy()" [attr.aria-pressed]="state().query.unreadOnly" (click)="unreadOnly(true)">Unread</button><button mat-button [disabled]="busy()" (click)="readAll()">Mark all as read</button></div>
-@if(state().loading){<payrail-feedback-state kind="loading" title="Loading notifications" />}@else if(state().error){<payrail-feedback-state kind="error" title="Unable to load notifications" actionLabel="Retry" (action)="retry()" />}@else{@for(n of state().page.items;track n.id){<article><a [routerLink]="['/notifications',n.id]">{{n.title}}</a><p>{{n.read_at?'Read':'Unread'}} · {{n.created_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No notifications" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" [disabled]="busy()" (pageChange)="paginate($event)" />}</section>
+<section class="page" aria-labelledby="notifications-title">
+  <payrail-page-header heading="Notifications" headingId="notifications-title" description="Updates for your current workspace.">
+    <button mat-stroked-button (click)="retry()" [disabled]="busy()||state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+    <button mat-flat-button [disabled]="busy()||unreadCount()===0" (click)="readAll()"><mat-icon fontSet="material-symbols-outlined">done_all</mat-icon> Mark all as read</button>
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel">
+    <div class="inbox-heading">
+      <div>
+        <h2>Inbox</h2>
+        @if(unreadCount()!==null){<p aria-live="polite">{{unreadCount() | number}} unread {{unreadCount()===1?'notification':'notifications'}}</p>}
+        @else{<p>Unread count unavailable</p>}
+      </div>
+      <div class="filters" role="group" aria-label="Filter notifications">
+        <button mat-button [class.selected]="!state().query.unreadOnly" [disabled]="busy()" [attr.aria-pressed]="!state().query.unreadOnly" (click)="unreadOnly(false)">All</button>
+        <button mat-button [class.selected]="state().query.unreadOnly" [disabled]="busy()" [attr.aria-pressed]="state().query.unreadOnly" (click)="unreadOnly(true)">Unread</button>
+      </div>
+    </div>
+    @if(state().loading){
+      <payrail-feedback-state kind="loading" title="Loading notifications" />
+    } @else if(state().error){
+      <payrail-feedback-state kind="error" title="Unable to load notifications" actionLabel="Retry" (action)="retry()" />
+    } @else {
+      @for(n of state().page.items;track n.id){<payrail-notice-row [notice]="n" />}
+      @empty {
+        @if(state().page.total){
+          <payrail-feedback-state kind="empty" title="No notifications on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:state().query.pageSize,length:state().page.total})" />
+        } @else if(state().query.unreadOnly){
+          <payrail-feedback-state kind="empty" title="No unread notifications" message="You're up to date." actionLabel="View all notifications" (action)="unreadOnly(false)" />
+        } @else {
+          <payrail-feedback-state kind="empty" title="No notifications" message="Workspace updates will appear here." />
+        }
+      }
+      @if(state().page.total){<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" [disabled]="busy()" (pageChange)="paginate($event)" />}
+    }
+  </mat-card>
+</section>

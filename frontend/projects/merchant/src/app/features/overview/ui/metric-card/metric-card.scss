@@ -1,0 +1,9 @@
+:host { display: block; height: 100%; }
+.metric { height: 100%; box-sizing: border-box; padding: 1.125rem; gap: .45rem; background: var(--mat-sys-surface-container-lowest); }
+.metric-heading { display: flex; justify-content: space-between; gap: .5rem; align-items: center; color: var(--mat-sys-on-surface-variant); font-weight: 500; }
+.metric-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; border-radius: .7rem; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+[data-tone='success'] .metric-icon { background: color-mix(in srgb, var(--payrail-success) 14%, transparent); color: var(--payrail-success); }
+[data-tone='warning'] .metric-icon { background: color-mix(in srgb, var(--payrail-warning) 14%, transparent); color: var(--payrail-warning); }
+[data-tone='error'] .metric-icon { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+strong { font-size: clamp(1.6rem, 3vw, 2rem); line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metric-period { color: var(--mat-sys-on-surface-variant); font-size: .75rem; }

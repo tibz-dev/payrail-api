@@ -1,0 +1,5 @@
+<div class="badges">
+  <span class="badge" [class.active]="user().status==='ACTIVE'">{{user().status==='ACTIVE'?'Active':'Disabled'}}</span>
+  @if(user().restricted){<span class="badge restricted">Restricted</span>}
+  @if(user().activationRequired){<span class="badge activation">Activation required</span>}
+</div>

@@ -1,14 +1,18 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { Component,inject,signal,DestroyRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute,RouterLink } from '@angular/router';
 import { toSignal,takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject,combineLatest,switchMap,filter,finalize,defer } from 'rxjs';
-import { FeedbackState,DialogService,NotificationService } from 'shared-ui';
+import { FeedbackState,DialogService,NotificationService,PageHeader } from 'shared-ui';
 import { DeviceDetailsStore } from '../../data-access/device-details.store';
 import { SessionStore } from 'shared-core';
+import { DeviceStatus } from '../../ui/device-status/device-status';
 import { DeviceActions } from '../../ui/device-actions/device-actions';
 import { DeviceActionsApi } from '../../data-access/device-actions.api';
-@Component({selector:'payrail-device-details',imports:[DatePipe,RouterLink,FeedbackState,DeviceActions],providers:[DeviceDetailsStore],templateUrl:'./device-details.html',styleUrl:'./device-details.scss'})
+@Component({selector:'payrail-device-details',imports:[MatButtonModule,MatCardModule,MatIconModule,PageHeader,DeviceStatus,DatePipe,RouterLink,FeedbackState,DeviceActions],providers:[DeviceDetailsStore],templateUrl:'./device-details.html',styleUrl:'./device-details.scss'})
 export class DeviceDetails {
  private readonly store=inject(DeviceDetailsStore);
  private readonly refresh=new BehaviorSubject(0);
