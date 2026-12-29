@@ -1,0 +1,19 @@
+<section class="page" aria-labelledby="role-title">
+  <a mat-button class="back" routerLink="/roles"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to roles</a>
+  <payrail-page-header heading="Role details" headingId="role-title" description="Review the permissions included in this workspace role.">
+    <button mat-stroked-button (click)="refresh()" [disabled]="busy()||state().loading">Refresh</button>
+    @if(manageable()&&state().data;as role){<a mat-flat-button [routerLink]="['/roles',role.id,'edit']">Edit role</a>}
+  </payrail-page-header>
+  @if(state().loading){<mat-card appearance="outlined" class="panel"><payrail-feedback-state kind="loading" title="Loading role" /></mat-card>}
+  @else if(state().error){<mat-card appearance="outlined" class="panel"><payrail-feedback-state kind="error" title="Unable to load role" actionLabel="Retry" (action)="refresh()" /></mat-card>}
+  @else if(state().data;as role){
+    <mat-card appearance="outlined" class="panel padded">
+      <div class="identity"><div class="tile-icon"><mat-icon fontSet="material-symbols-outlined">admin_panel_settings</mat-icon></div><div><h2>{{role.name}}</h2><span class="badge">{{isCustom(role)?'Custom':'System'}}</span></div></div>
+      @if(!isCustom(role)){<p>System roles are protected and cannot be edited or deleted.</p>}
+      <p><strong>{{role.permissions.length}}</strong> assigned {{role.permissions.length===1?'permission':'permissions'}}</p>
+      <payrail-permission-list [permissions]="role.permissions" />
+      @if(manageable()){<div class="actions"><button mat-stroked-button (click)="remove()" [disabled]="busy()">Delete role</button></div>}
+      @if(error()){<p class="error" role="alert">{{error()}}</p>}
+    </mat-card>
+  }
+</section>

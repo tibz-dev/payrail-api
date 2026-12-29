@@ -1,0 +1,14 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="form">
+  <mat-form-field appearance="outline"><mat-label>Role name</mat-label><input matInput formControlName="name" [readonly]="busy()" maxlength="80" placeholder="SUPPORT_AGENT" /><mat-hint>2–80 uppercase letters, numbers or underscores; start with a letter.</mat-hint><mat-error>Enter a valid role name.</mat-error></mat-form-field>
+  <div class="heading"><h2>Permissions</h2><p aria-live="polite">{{selected().length}} selected</p></div>
+  <p>Only choose the permissions required for this role. The owner-only merchant management permission is reserved.</p>
+  <div class="groups">
+    @for(group of groups();track group.name){
+      <fieldset [disabled]="busy()"><legend>{{group.name}}</legend>
+        @for(code of group.codes;track code){<mat-checkbox [checked]="selected().includes(code)" [disabled]="busy()" (change)="select(code,$event.checked)">{{code}}</mat-checkbox>}
+      </fieldset>
+    }@empty{<p>No assignable permissions are available.</p>}
+  </div>
+  @if(error()){<p role="alert" class="error">{{error()}}</p>}
+  <div class="actions"><button mat-flat-button type="submit" [disabled]="busy()">{{busy()?'Saving…':submitLabel()}}</button></div>
+</form>

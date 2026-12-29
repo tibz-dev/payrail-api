@@ -1,0 +1,33 @@
+<section class="page" aria-labelledby="roles-title">
+  <payrail-page-header heading="Roles" headingId="roles-title" description="Review workspace roles and the permissions they grant.">
+    <button mat-stroked-button (click)="refresh()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button>
+    @if(manage()){<a mat-flat-button routerLink="/roles/new"><mat-icon fontSet="material-symbols-outlined">add</mat-icon> Create role</a>}
+  </payrail-page-header>
+  <mat-card appearance="outlined" class="panel directory">
+    <div class="heading"><div><h2>Workspace roles</h2>@if(!state().loading&&!state().error){<p aria-live="polite">{{filtered().length}} matching {{filtered().length===1?'role':'roles'}}</p>}</div>
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Search roles</mat-label><input matInput [ngModel]="search()" (ngModelChange)="setSearch($event)" /></mat-form-field>
+        <div class="filters" role="group" aria-label="Role type">
+          <button mat-button [class.selected]="type()==='all'" [attr.aria-pressed]="type()==='all'" (click)="setType('all')">All</button>
+          <button mat-button [class.selected]="type()==='system'" [attr.aria-pressed]="type()==='system'" (click)="setType('system')">System</button>
+          <button mat-button [class.selected]="type()==='custom'" [attr.aria-pressed]="type()==='custom'" (click)="setType('custom')">Custom</button>
+        </div>
+      </div>
+    </div>
+    @if(state().loading){<payrail-feedback-state kind="loading" title="Loading roles" />}
+    @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="refresh()" />}
+    @else if(!filtered().length){<payrail-feedback-state kind="empty" title="No matching roles" message="Try changing the search or role type." />}
+    @else {
+      <div class="records">
+        @for(role of items();track role.id){
+          <article class="record">
+            <div class="identity"><div class="tile-icon"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">admin_panel_settings</mat-icon></div><div><a [routerLink]="['/roles',role.id]">{{role.name}}</a><p>{{isCustom(role)?'Custom workspace role':'Protected system role'}}</p></div></div>
+            <span class="badge">{{isCustom(role)?'Custom':'System'}}</span>
+            <a mat-icon-button [routerLink]="['/roles',role.id]" [attr.aria-label]="'View '+role.name"><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+          </article>
+        }
+      </div>
+      <payrail-paginator [total]="filtered().length" [pageIndex]="page().pageIndex" [pageSize]="page().pageSize" (pageChange)="paginate($event)" />
+    }
+  </mat-card>
+</section>

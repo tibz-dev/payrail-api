@@ -1,0 +1,5 @@
+.groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:.8rem; }
+.group { min-width:0; border:1px solid var(--mat-sys-outline-variant); border-radius:.65rem; padding:.9rem; }
+h3 { margin:0 0 .6rem; font-size:.9rem; text-transform:capitalize; }
+ul { margin:0; padding:0; display:grid; gap:.45rem; list-style:none; }
+code { overflow-wrap:anywhere; font-size:.8rem; color:var(--mat-sys-on-surface-variant); }

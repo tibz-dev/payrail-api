@@ -25,13 +25,15 @@ const server = createServer(async (req,res)=>{
 });
 await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',resolve).once('error',reject));
 const origin='http://127.0.0.1:'+server.address().port;
-const permissions=['payments.read','team.read','merchant.manage','audit.read','api_keys.read','webhooks.read','roles.read'];
+const permissions=['payments.read','team.read','merchant.manage','audit.read','api_keys.read','webhooks.read','roles.read','roles.manage'];
 const payments=[
   {paymentRef:'fixture-payment-one',reference:'Sample order 001',amountMinor:12500,currency:'ZAR',status:'SUCCESS',createdAt:'2026-01-02T09:00:00Z'},
   {paymentRef:'fixture-payment-two',reference:'Sample order 002',amountMinor:8500,currency:'ZAR',status:'PENDING',createdAt:'2026-01-02T08:30:00Z'},
   {paymentRef:'fixture-payment-three',reference:'Sample order 003',amountMinor:4200,currency:'ZAR',status:'FAILED',createdAt:'2026-01-02T08:00:00Z'},
 ];
 const empty={items:[],total:0};
+const customRole={id:'00000000-0000-4000-8000-000000000001',name:'SUPPORT_AGENT',system_role:false};
+const ownerRole={id:'00000000-0000-4000-8000-000000000002',name:'OWNER',system_role:true};
 const browser = await chromium.launch({headless:true});
 try {
   for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
@@ -65,7 +67,7 @@ try {
         unexpected.push(route.request().method()+' '+url.pathname);
         return route.fulfill({status:404,json:{error:{code:'UNEXPECTED_FIXTURE_REQUEST'}}});
       }else if(url.pathname==='/api/v1/users/me'){
-        result={userId:'fixture-user',email:'fixture@example.test',workspace:{merchantRef:'fixture-workspace',businessName:'Sample sandbox workspace'},roles:['VIEWER'],permissions:limited?[]:permissions};
+        result={userId:'fixture-user',email:'fixture@example.test',workspace:{merchantRef:'fixture-workspace',businessName:'Sample sandbox workspace'},roles:limited?['VIEWER']:['OWNER'],permissions:limited?[]:permissions};
       }else if(url.pathname==='/api/v1/notifications/unread-count'){
         result={count:0};
       }else if(url.pathname==='/api/v1/users/me/sessions/current'){
@@ -74,7 +76,15 @@ try {
         const status=url.searchParams.get('status');
         const items=status?payments.filter(p=>p.status===status):payments;
         result={items,total:items.length};
-      }else if(['/api/v1/merchant/api-keys','/api/v1/merchant/webhooks/deliveries','/api/v1/merchant/roles','/api/v1/merchant/roles/permissions'].includes(url.pathname)){
+      }else if(url.pathname==='/api/v1/merchant/roles'){
+        result=[ownerRole,customRole];
+      }else if(url.pathname==='/api/v1/merchant/roles/permissions'){
+        result=permissions;
+      }else if(url.pathname==='/api/v1/merchant/roles/'+customRole.id){
+        result={...customRole,permissions:['team.read']};
+      }else if(url.pathname==='/api/v1/merchant/roles/'+ownerRole.id){
+        result={...ownerRole,permissions};
+      }else if(['/api/v1/merchant/api-keys','/api/v1/merchant/webhooks/deliveries'].includes(url.pathname)){
         result=[];
       }else if(['/api/v1/merchant/users/page','/api/v1/merchant/devices/page','/api/v1/merchant/audit-logs/page','/api/v1/notifications/page','/api/v1/users/me/devices/page','/api/v1/users/me/sessions/page'].includes(url.pathname)){
         result=empty;
@@ -121,9 +131,31 @@ try {
     await page.getByRole('menuitem',{name:/Dark theme/}).click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.screenshot({path:resolve(output,label+'-overview-dark.png')});
-    for (const [path,heading] of [['/payments','Payments'],['/users','Users'],['/devices','Devices'],['/audit-logs','Audit logs'],['/api-keys','API keys'],['/webhooks','Webhooks'],['/notifications','Notifications'],['/account','My account']]) {
+    for (const [path,heading] of [['/payments','Payments'],['/users','Users'],['/roles','Roles'],['/devices','Devices'],['/audit-logs','Audit logs'],['/api-keys','API keys'],['/webhooks','Webhooks'],['/notifications','Notifications'],['/account','My account']]) {
       await nav(path,heading);
     }
+    await nav('/roles','Roles');
+    await page.getByRole('link',{name:'SUPPORT_AGENT',exact:true}).click();
+    await page.getByRole('heading',{name:'Role details',exact:true}).waitFor();
+    await page.getByRole('link',{name:'Edit role',exact:true}).waitFor();
+    await checkLayout();
+    await page.getByRole('link',{name:'Edit role',exact:true}).click();
+    await page.getByRole('heading',{name:'Edit role',exact:true}).waitFor();
+    await page.getByText('team.read',{exact:true}).waitFor();
+    await checkLayout();
+    await page.getByRole('link',{name:'Back to roles',exact:true}).click();
+    await page.getByRole('link',{name:'OWNER',exact:true}).click();
+    await page.getByText('System roles are protected and cannot be edited or deleted.').waitFor();
+    assert.equal(await page.getByRole('link',{name:'Edit role',exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Delete role',exact:true}).count(),0);
+    await page.getByRole('link',{name:'Back to roles',exact:true}).click();
+    await page.getByRole('link',{name:'Create role',exact:true}).click();
+    await page.getByRole('heading',{name:'Create role',exact:true}).waitFor();
+    await page.getByRole('checkbox',{name:'team.read',exact:true}).waitFor();
+    assert.equal(await page.getByRole('checkbox',{name:'merchant.manage',exact:true}).count(),0);
+    await checkLayout();
+    await page.screenshot({path:resolve(output,label+'-role-editor.png')});
+    await nav('/account','My account');
     await page.getByRole('link',{name:'Manage security'}).click();
     await page.getByRole('heading',{name:'Security settings',exact:true}).waitFor();
     await checkLayout();
@@ -146,6 +178,7 @@ try {
     await page.getByText('Your role does not include permission to view payment statistics.').waitFor();
     assert.equal(await page.locator('mat-sidenav a[href="/payments"]').count(),0);
     assert.equal(await page.locator('mat-sidenav a[href="/users"]').count(),0);
+    assert.equal(await page.locator('mat-sidenav a[href="/roles"]').count(),0);
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark','Theme preference should survive reload');
     assert.deepEqual(unexpected,[],'Unexpected API calls');
     assert.deepEqual(errors,[],'Browser JavaScript errors');

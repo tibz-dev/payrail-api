@@ -15,6 +15,7 @@ export const routes: Routes = [
     { path: 'notifications', loadChildren: () => import('./features/notifications/notifications.routes').then(m => m.NOTIFICATION_ROUTES) },
     { path: 'account', loadChildren: () => import('./features/account/account.routes').then(m => m.ACCOUNT_ROUTES) },
     { path: 'devices', loadChildren: () => import('./features/devices/devices.routes').then(m => m.DEVICE_ROUTES) },
+    { path: 'roles', loadChildren: () => import('./features/roles/roles.routes').then(m => m.ROLE_ROUTES) },
     { path: 'users', loadChildren: () => import('./features/users/users.routes').then(m => m.USER_ROUTES) },
     { path: 'api-keys', loadChildren: () => import('./features/api-keys/api-keys.routes').then(m => m.API_KEY_ROUTES) },
     { path: 'webhooks', loadChildren: () => import('./features/webhooks/webhooks.routes').then(m => m.WEBHOOK_ROUTES) },

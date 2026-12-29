@@ -75,6 +75,9 @@
     @if (profile()?.permissions?.includes('team.read')) {
       <a routerLink="/users"><mat-icon fontSet="material-symbols-outlined">group</mat-icon><span><strong>Team</strong><small>View workspace users</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
     }
+    @if (profile()?.permissions?.includes('roles.read')) {
+      <a routerLink="/roles"><mat-icon fontSet="material-symbols-outlined">admin_panel_settings</mat-icon><span><strong>Roles</strong><small>Review workspace permissions</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
+    }
     @if (profile()?.permissions?.includes('api_keys.read')) {
       <a routerLink="/api-keys"><mat-icon fontSet="material-symbols-outlined">key</mat-icon><span><strong>API keys</strong><small>Manage sandbox credentials</small></span><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a>
     }

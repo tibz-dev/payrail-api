@@ -23,12 +23,17 @@
           <mat-icon matListItemIcon fontSet="material-symbols-outlined">notifications</mat-icon><span matListItemTitle>Notifications</span>
         </a>
       </mat-nav-list>
-      @if (profile()?.permissions?.includes('team.read') || profile()?.permissions?.includes('merchant.manage') || profile()?.permissions?.includes('audit.read')) {
+      @if (profile()?.permissions?.includes('team.read') || profile()?.permissions?.includes('merchant.manage') || profile()?.permissions?.includes('audit.read') || profile()?.permissions?.includes('roles.read')) {
         <mat-nav-list aria-label="Administration">
           <p class="nav-label">Administration</p>
           @if (profile()?.permissions?.includes('team.read')) {
             <a mat-list-item routerLink="/users" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
               <mat-icon matListItemIcon fontSet="material-symbols-outlined">group</mat-icon><span matListItemTitle>Users</span>
+            </a>
+          }
+          @if (profile()?.permissions?.includes('roles.read')) {
+            <a mat-list-item routerLink="/roles" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileOpen.set(false)">
+              <mat-icon matListItemIcon fontSet="material-symbols-outlined">admin_panel_settings</mat-icon><span matListItemTitle>Roles</span>
             </a>
           }
           @if (profile()?.permissions?.includes('merchant.manage')) {
