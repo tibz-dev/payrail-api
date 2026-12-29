@@ -1,5 +1,13 @@
-<section><a routerLink="/account/devices">Back to devices</a><h1>Device details</h1>
+<section class="page" aria-labelledby="device-title">
+<a mat-button class="back" routerLink="/account/devices"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to devices</a>
+<payrail-page-header heading="Device details" headingId="device-title" description="Review registration details and access status."><button mat-stroked-button type="button" (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button></payrail-page-header>
+<mat-card appearance="outlined" class="panel padded details-panel">
 @if(state().loading){<payrail-feedback-state kind="loading" title="Loading device" />}
 @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load device" actionLabel="Retry" (action)="retry()" />}
-@else if(state().item;as item){<h2>{{item.display_name}}</h2><dl><dt>Device ID</dt><dd>{{item.id}}</dd><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd><dt>Last seen</dt><dd>{{item.last_seen_at|date:'medium'}}</dd><dt>Status</dt><dd>{{item.blocked_at?'Blocked':'Unblocked'}}</dd><dt>Blocked at</dt><dd>{{item.blocked_at?(item.blocked_at|date:'medium'):'Not blocked'}}</dd></dl>}
+@else if(state().item;as item){
+<div class="identity"><div class="tile-icon"><mat-icon fontSet="material-symbols-outlined">devices</mat-icon></div><div class="identity-copy"><h2>{{item.display_name}}</h2><payrail-device-status [blocked]="!!item.blocked_at" /></div></div>
+<dl><div><dt>Device ID</dt><dd class="identifier">{{item.id}}</dd></div><div><dt>Created</dt><dd>{{item.created_at|date:'medium'}}</dd></div><div><dt>Last seen</dt><dd>{{(item.last_seen_at|date:'medium')||'Not recorded'}}</dd></div><div><dt>Blocked at</dt><dd>{{item.blocked_at?(item.blocked_at|date:'medium'):'Not blocked'}}</dd></div></dl>
+
+}@else{<payrail-feedback-state kind="empty" title="Device not found" />}
+</mat-card>
 </section>

@@ -1,5 +1,17 @@
-<section><a routerLink="/account/security">Back to security settings</a><h1>Your sessions</h1>@if(current()?.sessionId){<button mat-stroked-button [disabled]="busy()" (click)="revokeAll()">Revoke all workspace sessions</button>}@else{<p>Session controls unavailable until a tracked current session is identified.</p>}<p>Records in your current workspace. Unexpired does not mean currently online.</p>
+<section class="page" aria-labelledby="sessions-title">
+<a mat-button class="back" routerLink="/account/security"><mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Back to security settings</a>
+<payrail-page-header heading="Your sessions" headingId="sessions-title" description="Your session records in this workspace. Unexpired does not mean currently online.">@if(current()?.sessionId){<button mat-stroked-button type="button" [disabled]="busy()" (click)="revokeAll()">Revoke all workspace sessions</button>}<button mat-stroked-button type="button" (click)="retry()" [disabled]="state().loading"><mat-icon fontSet="material-symbols-outlined">refresh</mat-icon> Refresh</button></payrail-page-header>
+@if(!current()?.sessionId){<div class="notice"><mat-icon fontSet="material-symbols-outlined" aria-hidden="true">info</mat-icon><p>Session controls unavailable until a tracked current session is identified.</p></div>}
+<mat-card appearance="outlined" class="panel">
+<div class="list-heading"><h2>Session history</h2>@if(!state().loading&&!state().error){<p aria-live="polite">{{state().page.total}} sessions</p>}</div>
 @if(state().loading){<payrail-feedback-state kind="loading" title="Loading sessions" />}
 @else if(state().error){<payrail-feedback-state kind="error" title="Unable to load sessions" actionLabel="Retry" (action)="retry()" />}
-@else{@for(item of state().page.items;track item.id){<article><a [routerLink]="['/account','sessions',item.id]">{{item.display_name}}</a><payrail-session-status [status]="item.status" />@if(current()?.sessionId===item.id){<strong> Current session</strong>}<p>Created: {{item.created_at|date:'medium'}} · Expires: {{item.expires_at|date:'medium'}}</p></article>}@empty{<payrail-feedback-state kind="empty" title="No sessions found" />}<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+@else {
+@if(state().page.items.length){
+<div class="records">@for(item of state().page.items;track item.id){<article class="record session-record"><div class="record-name"><a [routerLink]="['/account','sessions',item.id]">{{item.display_name}}</a>@if(current()?.sessionId===item.id){<span class="role">Current session</span>}</div><payrail-session-status [status]="item.status" /><p>Created: {{item.created_at|date:'medium'}}</p><p>Expires: {{item.expires_at|date:'medium'}}</p><a mat-icon-button [routerLink]="['/account','sessions',item.id]" [attr.aria-label]="'View details for '+item.display_name"><mat-icon fontSet="material-symbols-outlined">chevron_right</mat-icon></a></article>}</div>
+}@else if(state().page.total){<payrail-feedback-state kind="empty" title="No sessions on this page" actionLabel="Return to first page" (action)="paginate({pageIndex:0,pageSize:state().query.pageSize,length:state().page.total})" />}
+@else{<payrail-feedback-state kind="empty" title="No sessions found" />}
+@if(state().page.total){<payrail-paginator [total]="state().page.total" [pageIndex]="state().query.pageIndex" [pageSize]="state().query.pageSize" (pageChange)="paginate($event)" />}
+}
+</mat-card>
 </section>
