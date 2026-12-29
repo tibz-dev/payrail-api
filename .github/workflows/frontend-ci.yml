@@ -27,3 +27,15 @@ jobs:
       - run: npx ng test merchant --watch=false
       - run: npx ng test shared-ui --watch=false
       - run: npx ng test shared-core --watch=false
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/payrail-browser" --no-audit --no-fund --ignore-scripts playwright@1.55.0
+          "$RUNNER_TEMP/payrail-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser smoke check (synthetic sandbox fixtures)
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/payrail-browser/node_modules/playwright/index.mjs" node scripts/dashboard-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-smoke-screenshots
+          path: frontend/smoke-screenshots
+          if-no-files-found: ignore
