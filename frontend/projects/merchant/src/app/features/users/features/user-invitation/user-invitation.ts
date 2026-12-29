@@ -4,12 +4,14 @@ import { RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { FeedbackState } from 'shared-ui';
+import { FeedbackState,PageHeader } from 'shared-ui';
 import { UserInvitationApi,InvitationRole } from '../../data-access/user-invitation.api';
-@Component({selector:'payrail-user-invitation',imports:[ReactiveFormsModule,RouterLink,MatFormFieldModule,MatInputModule,MatSelectModule,MatButtonModule,FeedbackState],templateUrl:'./user-invitation.html',styleUrl:'./user-invitation.scss'})
+@Component({selector:'payrail-user-invitation',imports:[ReactiveFormsModule,RouterLink,MatFormFieldModule,MatInputModule,MatSelectModule,MatButtonModule,MatCardModule,MatIconModule,FeedbackState,PageHeader],templateUrl:'./user-invitation.html',styleUrl:'./user-invitation.scss'})
 export class UserInvitation {
  private readonly api=inject(UserInvitationApi);
  private readonly destroy=inject(DestroyRef);

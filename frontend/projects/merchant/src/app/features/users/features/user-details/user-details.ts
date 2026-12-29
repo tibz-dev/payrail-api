@@ -1,15 +1,19 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { Component,inject,signal,DestroyRef } from '@angular/core';
 import { ActivatedRoute,RouterLink,Router } from '@angular/router';
 import { toSignal,takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { switchMap,combineLatest,BehaviorSubject,filter,finalize,defer } from 'rxjs';
-import { FeedbackState,DialogService,NotificationService } from 'shared-ui';
+import { FeedbackState,DialogService,NotificationService,PageHeader } from 'shared-ui';
 import { UserDetailsStore } from '../../data-access/user-details.store';
 import { SessionStore } from 'shared-core';
+import { MembershipStatus } from '../../ui/membership-status/membership-status';
 import { UserActions } from '../../ui/user-actions/user-actions';
 import { UserActionsApi,UserAction } from '../../data-access/user-actions.api';
 import { UserRoleAssignment } from '../user-role-assignment/user-role-assignment';
-@Component({selector:'payrail-user-details',imports:[FormsModule,RouterLink,FeedbackState,UserActions,UserRoleAssignment],providers:[UserDetailsStore],templateUrl:'./user-details.html',styleUrl:'./user-details.scss'})
+@Component({selector:'payrail-user-details',imports:[MatButtonModule,MatCardModule,MatIconModule,PageHeader,MembershipStatus,FormsModule,RouterLink,FeedbackState,UserActions,UserRoleAssignment],providers:[UserDetailsStore],templateUrl:'./user-details.html',styleUrl:'./user-details.scss'})
 export class UserDetailsPage {
  private readonly store=inject(UserDetailsStore);
  private readonly refresh=new BehaviorSubject(0);

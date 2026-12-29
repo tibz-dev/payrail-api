@@ -1,1 +1,27 @@
-section { padding:var(--payrail-space-lg); } dl { display:grid; gap:.5rem; } dt { color:var(--mat-sys-on-surface-variant); } dd { margin:0 0 .75rem; overflow-wrap:anywhere; }
+:host { display: block; }
+.details-page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem,3vw,2rem); }
+.back { margin-inline-start: -.75rem; margin-bottom: .65rem; }
+.details-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1rem; align-items: start; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.panel { min-width: 0; padding: 1.25rem; gap: 1rem; background: var(--mat-sys-surface-container-lowest); }
+.profile { display: flex; gap: .85rem; align-items: flex-start; }
+.avatar { display: grid; place-items: center; width: 3rem; height: 3rem; flex: 0 0 3rem; border-radius: .75rem; background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); }
+.profile-copy { min-width: 0; display: grid; gap: .4rem; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.profile h2 { font-size: 1.12rem; }
+p { margin: 0; }
+.profile p,.muted { color: var(--mat-sys-on-surface-variant); font-size: .85rem; }
+dl { display: grid; gap: .85rem; margin: 0; }
+dl > div { padding-bottom: .8rem; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+dl > div:last-child { border: 0; padding-bottom: 0; }
+dt { font-size: .8rem; color: var(--mat-sys-on-surface-variant); }
+dd { margin: .3rem 0 0; overflow-wrap: anywhere; }
+.identifier { font-family: ui-monospace, monospace; font-size: .8rem; }
+.related,.roles { display: flex; flex-wrap: wrap; gap: .5rem; }
+.roles { padding: 0; margin: 0; list-style: none; }
+.roles li { padding: .3rem .65rem; border-radius: .5rem; background: var(--mat-sys-surface-container); font: var(--mat-sys-label-medium); overflow-wrap: anywhere; }
+.expiry { display: grid; gap: .45rem; padding-top: 1rem; border-top: 1px solid var(--mat-sys-outline-variant); }
+.expiry label { font-weight: 500; }
+.expiry input { min-width: 0; width: 100%; box-sizing: border-box; color: var(--mat-sys-on-surface); background: var(--mat-sys-surface); border: 1px solid var(--mat-sys-outline-variant); border-radius: .5rem; padding: .65rem; font: inherit; }
+.expiry input:focus-visible { outline: 2px solid var(--mat-sys-primary); }
+@media (max-width: 1020px) { .details-grid { grid-template-columns: 1fr; } }

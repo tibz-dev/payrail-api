@@ -1,1 +1,12 @@
-section { padding:var(--payrail-space-lg); } .filters { display:flex; flex-wrap:wrap; gap:1rem; }
+:host { display: block; }
+.users-page { max-width: 90rem; margin-inline: auto; padding: clamp(1rem,3vw,2rem); }
+.directory { min-width: 0; overflow: hidden; background: var(--mat-sys-surface-container-lowest); }
+.directory-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: 1.25rem 1.25rem 0; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+.directory-heading p { margin: .3rem 0 0; color: var(--mat-sys-on-surface-variant); font-size: .85rem; }
+.filters { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap: .75rem; padding: 1rem 1.25rem; }
+.filters mat-form-field { width: 100%; min-width: 0; }
+.selection { padding: .9rem 1rem; margin: 0 1.25rem 1rem; border-radius: var(--payrail-radius); background: var(--mat-sys-surface-container-low); border: 1px solid var(--mat-sys-outline-variant); }
+payrail-feedback-state { padding: 1rem; }
+@media (max-width: 950px) { .filters { grid-template-columns: repeat(2,minmax(0,1fr)); } .filters mat-form-field:first-child { grid-column: 1/-1; } }
+@media (max-width: 480px) { .filters { grid-template-columns: 1fr; padding: 1rem; } .directory-heading { padding: 1rem 1rem 0; } .selection { margin-inline: 1rem; } }

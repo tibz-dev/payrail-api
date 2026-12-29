@@ -1,5 +1,21 @@
-@if(allowed()){<section><h2>Assign role</h2>
-@if(loading()){<payrail-feedback-state kind="loading" title="Loading roles" />}
-@else if(error()){<payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="load()" />}
-@else{<form (ngSubmit)="submit()"><mat-form-field><mat-label>Replacement role</mat-label><mat-select [formControl]="role">@for(item of roles();track item.id){<mat-option [value]="item.id">{{item.name}}</mat-option>}</mat-select></mat-form-field><button mat-stroked-button type="submit" [disabled]="disabled()||busy()||role.invalid||!userIds().length">Assign role to {{userIds().length}} user(s)</button></form><p>Existing assigned roles will be replaced.</p>}
-</section>}
+@if(allowed()){
+  <section class="assignment" aria-label="Assign role">
+    <h3>Replace assigned roles</h3>
+    @if(loading()){
+      <payrail-feedback-state kind="loading" title="Loading roles" />
+    } @else if(error()){
+      <payrail-feedback-state kind="error" title="Unable to load roles" actionLabel="Retry" (action)="load()" />
+    } @else if(!roles().length){
+      <p>No assignable roles are available.</p>
+    } @else {
+      <p>Existing assigned roles will be replaced. Review the selected users before confirming.</p>
+      <form (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Replacement role</mat-label>
+          <mat-select [formControl]="role">@for(item of roles();track item.id){<mat-option [value]="item.id">{{item.name}}</mat-option>}</mat-select>
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="disabled()||busy()||role.invalid||!userIds().length">Assign to {{userIds().length}} {{userIds().length===1?'user':'users'}}</button>
+      </form>
+    }
+  </section>
+}
