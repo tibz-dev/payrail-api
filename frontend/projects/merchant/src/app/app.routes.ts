@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from 'shared-core';
+import { PUBLIC_ROUTES } from './features/public-site/public-site.routes';
 export const routes: Routes = [
   { path: 'verify-email', loadComponent: () => import('./features/auth/verify-email/verify-email').then(m => m.VerifyEmail) },
   { path: 'forgot-password', data: { activation: false }, loadComponent: () => import('./features/auth/recovery-request/recovery-request').then(m => m.RecoveryRequest) },
@@ -8,8 +9,8 @@ export const routes: Routes = [
   { path: 'activate', data: { activation: true }, loadComponent: () => import('./features/auth/recovery-complete/recovery-complete').then(m => m.RecoveryComplete) },
   { path: 'register', loadComponent: () => import('./features/auth/register/register').then(m => m.Register) },
   { path: 'login', loadComponent: () => import('./features/auth/login/login').then(m => m.Login) },
+  { path: '', loadComponent: () => import('./features/public-site/layout/public-shell/public-shell').then(m => m.PublicShell), children: PUBLIC_ROUTES },
   { path: '', canActivate: [authGuard], canActivateChild: [authGuard], loadComponent: () => import('./layout/workspace-shell/workspace-shell').then(m => m.WorkspaceShell), children: [
-    { path: '', pathMatch: 'full', redirectTo: 'overview' },
     { path: 'forbidden', loadComponent: () => import('./layout/forbidden/forbidden').then(m => m.Forbidden) },
     { path: 'audit-logs', loadChildren: () => import('./features/audit-logs/audit.routes').then(m => m.AUDIT_ROUTES) },
     { path: 'notifications', loadChildren: () => import('./features/notifications/notifications.routes').then(m => m.NOTIFICATION_ROUTES) },
@@ -21,5 +22,5 @@ export const routes: Routes = [
     { path: 'payments', loadChildren: () => import('./features/payments/payments.routes').then(m => m.PAYMENT_ROUTES) },
     { path: 'overview', loadComponent: () => import('./features/overview/overview').then(m => m.Overview) },
   ] },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: 'not-found' },
 ];

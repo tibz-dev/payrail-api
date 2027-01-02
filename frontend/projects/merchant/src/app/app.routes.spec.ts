@@ -32,7 +32,7 @@ function fixtureRoutes(source: Routes): Routes {
     return {...rest,component:PageStub};
   });
 }
-describe('Workspace routes',()=>{
+describe('Public and workspace routes',()=>{
   afterEach(()=>TestBed.resetTestingModule());
   async function setup(authenticated:boolean,permitted:boolean){
     const valid=signal(authenticated);
@@ -44,14 +44,20 @@ describe('Workspace routes',()=>{
     const harness=await RouterTestingHarness.create();
     return {harness,router:TestBed.inject(Router),valid};
   }
-  it('redirects the authenticated root to the overview',async()=>{
+  it('keeps the public homepage visible to authenticated users',async()=>{
     const {harness,router}=await setup(true,true);
     await harness.navigateByUrl('/');
-    expect(router.url).toBe('/overview');
+    expect(router.url).toBe('/');
   });
-  it('protects the root and child routes when signed out',async()=>{
+  it('allows public pages while protecting workspace routes when signed out',async()=>{
     const {harness,router}=await setup(false,false);
     await harness.navigateByUrl('/');
+    expect(router.url).toBe('/');
+    await harness.navigateByUrl('/about');
+    expect(router.url).toBe('/about');
+    await harness.navigateByUrl('/help-centre');
+    expect(router.url).toBe('/help-centre');
+    await harness.navigateByUrl('/overview');
     expect(router.url).toBe('/login');
     await harness.navigateByUrl('/account');
     expect(router.url).toBe('/login');

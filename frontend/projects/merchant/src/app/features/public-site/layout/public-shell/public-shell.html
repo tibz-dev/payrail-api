@@ -1,0 +1,34 @@
+<div class="payrail-public">
+  <a class="skip-link" href="#public-content">Skip to content</a>
+  <div class="sandbox-strip"><span class="status-dot"></span> PayRail is an educational sandbox. No real money is processed.</div>
+  <header class="site-header">
+    <div class="site-container nav-layout">
+      <a class="site-brand" routerLink="/" aria-label="PayRail home"><span class="brand-symbol"><span></span><span></span><span></span></span><span>pay<span class="brand-accent">rail</span><span class="brand-period">.</span></span></a>
+      <nav id="desktop-navigation" class="primary-nav" aria-label="Main navigation">
+        @for(item of nav;track item.path){<a [routerLink]="item.path" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:item.path==='/'}" ariaCurrentWhenActive="page">{{item.label}}</a>}
+      </nav>
+      <div class="nav-actions"><a class="site-button nav-portal" [routerLink]="portal()">Merchant portal <mat-icon fontSet="material-symbols-outlined">arrow_outward</mat-icon></a>
+      <button class="menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-navigation" [attr.aria-label]="menuOpen()?'Close navigation':'Open navigation'"><mat-icon fontSet="material-symbols-outlined">{{menuOpen()?'close':'menu'}}</mat-icon></button></div>
+    </div>
+    @if(menuOpen()){
+      <nav id="mobile-navigation" class="mobile-nav site-container" aria-label="Mobile navigation">
+        @for(item of nav;track item.path){<a [routerLink]="item.path" (click)="menuOpen.set(false)" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:item.path==='/'}" ariaCurrentWhenActive="page">{{item.label}}</a>}
+        <a [routerLink]="portal()" class="site-button" (click)="menuOpen.set(false)">Merchant portal</a>
+      </nav>
+    }
+  </header>
+  <main id="public-content" tabindex="-1"><router-outlet /></main>
+  <footer class="site-footer">
+    <div class="site-container footer-grid">
+      <div class="footer-brand">
+        <a class="site-brand" routerLink="/"><span class="brand-symbol"><span></span><span></span><span></span></span><span>pay<span class="brand-accent">rail</span><span class="brand-period">.</span></span></a>
+        <p>Explore payment technology through a purpose-built software sandbox.</p>
+        <span class="footer-tag"><span class="status-dot"></span> Educational demo</span>
+      </div>
+      <div><h2>Discover</h2><a routerLink="/about">About</a><a routerLink="/services">Services</a><a routerLink="/for-me">For me</a><a routerLink="/for-my-business">For my business</a></div>
+      <div><h2>Resources</h2><a routerLink="/how-to-use">How to use</a><a routerLink="/help-centre">Help centre</a><a routerLink="/developers">Developers</a><a routerLink="/newsroom">Newsroom</a></div>
+      <div><h2>Trust and access</h2><a routerLink="/security">Security overview</a><a routerLink="/privacy">Demo privacy</a><a routerLink="/sandbox-usage">Sandbox usage</a><a [routerLink]="portal()">Merchant portal</a></div>
+    </div>
+    <div class="site-container footer-bottom"><span>© {{year}} PayRail.</span><span>Independent software showcase · Not a financial service.</span></div>
+  </footer>
+</div>
