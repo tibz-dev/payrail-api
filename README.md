@@ -44,3 +44,16 @@ Payment Provider
    |
    v
 Mock Payment Provider
+
+## Public developer documentation
+
+The public website includes `/api-docs` with overview, API concepts, a first
+request tutorial (Java, C#, Python, Node.js), troubleshooting and Swagger links.
+The credential-free endpoint `GET /health` returns `200 {"status":"UP"}` or
+`503 {"status":"DOWN"}`. Vercel and the Angular development proxy route
+`/health` to the backend; the documentation examples use the configured Render host.
+
+The public Swagger UI (`/swagger-ui/index.html`) and OpenAPI JSON
+(`/v3/api-docs`) document only this read-only health endpoint. Protected
+workspace and internal operations are outside the public reference.
+PayRail uses simulated payment processing; never submit real financial data.

@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/health",
+      "destination": "https://payrail-api-lmyf.onrender.com/health"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://payrail-api-lmyf.onrender.com/api/:path*"
     },

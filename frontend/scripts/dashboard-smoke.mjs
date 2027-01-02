@@ -40,6 +40,7 @@ try {
     const errors=[],unexpected=[];
     page.on('pageerror',e=>errors.push(String(e)));
     let limited=false;
+    let healthStatus=200;
     let registered=false, verified=false;
     const verificationToken='v'.repeat(43);
     await page.route('**/*',async route=>{
@@ -47,6 +48,12 @@ try {
       if(url.origin!==origin){
         if(['fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname))return route.continue();
         return route.abort();
+      }
+      if(url.pathname==='/health'){
+        assert.equal(route.request().method(),'GET');
+        assert.equal(route.request().headers().authorization,undefined);
+        assert.equal(route.request().headers()['x-api-key'],undefined);
+        return route.fulfill({status:healthStatus,json:{status:healthStatus===200?'UP':'DOWN'}});
       }
       if(!url.pathname.startsWith('/api/')) return route.continue();
       let result;
@@ -125,6 +132,39 @@ try {
       await page.getByRole('heading',{name:heading}).waitFor();
       await checkLayout();
     }
+    await page.goto(origin+'/api-docs');
+    await page.getByRole('heading',{name:'Overview',exact:true}).waitFor();
+    await checkLayout();
+    const docsNav=page.getByRole('navigation',{name:'API documentation navigation'});
+    await docsNav.getByRole('link',{name:'Understanding the API',exact:true}).click();
+    await page.getByRole('heading',{name:'Understanding the API',exact:true}).waitFor();
+    await checkLayout();
+    await docsNav.getByRole('link',{name:'Make your first request',exact:true}).click();
+    await page.getByRole('heading',{name:'Make your first request',exact:true}).waitFor();
+    for(const [language,filename] of [['Java','PayRailHealth.java'],['C#','Program.cs'],['Python','payrail_health.py'],['JavaScript','payrail-health.mjs']]){
+      await page.getByRole('button',{name:language,exact:true}).click();
+      await page.getByText(filename,{exact:true}).waitFor();
+      assert.match(await page.locator('pre[aria-label="Code example"]').innerText(),/payrail-api-lmyf\.onrender\.com\/health/);
+      await checkLayout();
+    }
+    await page.getByRole('button',{name:'Check API status'}).click();
+    await page.getByText('HTTP 200 · Available',{exact:true}).waitFor();
+    healthStatus=503;
+    await page.getByRole('button',{name:'Check API status'}).click();
+    await page.getByText('HTTP 503 · Unavailable',{exact:true}).waitFor();
+    await page.screenshot({path:resolve(output,label+'-api-docs-first-request.png'),fullPage:true});
+    await docsNav.getByRole('link',{name:'FAQ & troubleshooting',exact:true}).click();
+    await page.getByRole('heading',{name:'FAQ & troubleshooting',exact:true}).waitFor();
+    await page.getByText('Do I need an account or API key for my first request?',{exact:true}).click();
+    await page.getByText('No. GET /health is public',{exact:false}).waitFor();
+    await checkLayout();
+    await docsNav.getByRole('link',{name:'Swagger & OpenAPI',exact:true}).click();
+    await page.getByRole('heading',{name:'Swagger & OpenAPI',exact:true}).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Open Swagger UI'}).getAttribute('href'),'https://payrail-api-lmyf.onrender.com/swagger-ui/index.html');
+    assert.equal(await page.getByRole('link',{name:'View OpenAPI JSON'}).getAttribute('href'),'https://payrail-api-lmyf.onrender.com/v3/api-docs');
+    await checkLayout();
+    await page.screenshot({path:resolve(output,label+'-api-docs-swagger.png'),fullPage:true});
+    console.log(label+' API docs navigation, languages, credential-free status and Swagger links passed');
     await page.goto(origin+'/help-centre');
     await page.getByRole('heading',{name:'How can we help?'}).waitFor();
     const search=page.getByRole('searchbox',{name:'Search help articles'});

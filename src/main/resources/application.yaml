@@ -22,3 +22,12 @@ payrail:
   jwt:
     secret: ${JWT_SECRET:change-me-local-dev-only-secret-value}
     expiry-minutes: ${JWT_EXPIRY_MINUTES:60}
+
+# Only the credential-free endpoint is included in the public OpenAPI contract.
+springdoc:
+  paths-to-match: /health
+  override-with-generic-response: false
+  swagger-ui:
+    supported-submit-methods: [get]
+    disable-swagger-default-url: true
+    query-config-enabled: false
