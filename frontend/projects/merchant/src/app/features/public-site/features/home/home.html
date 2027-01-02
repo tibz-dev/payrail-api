@@ -1,0 +1,53 @@
+<section class="hero">
+  <div class="site-container hero-layout">
+    <div class="hero-copy">
+      <div class="hero-kicker"><span></span> THE PAYRAIL SANDBOX</div>
+      <h1>Payment technology.<br><span>Made clearer.</span></h1>
+      <p>Explore how digital payment systems work, from transaction lifecycles and merchant dashboards to identity, permissions and event history.</p>
+      <div class="hero-actions"><a class="site-button accent-button" routerLink="/how-to-use">Explore the demo <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a><a class="site-button light-outline" routerLink="/services">Discover features</a></div>
+      <div class="hero-footnote"><mat-icon fontSet="material-symbols-outlined">science</mat-icon> Fictional data. No real funds or bank details.</div>
+    </div>
+    <div class="hero-visual" aria-label="Illustration of an example PayRail workspace">
+      <div class="visual-grid" aria-hidden="true"></div>
+      <div class="workspace-preview">
+        <div class="preview-top"><span class="mini-brand"><span class="mini-mark">P</span> PayRail</span><span class="preview-label">Sample dashboard</span></div>
+        <div class="preview-body">
+          <div class="preview-title"><span>Workspace activity</span><span class="preview-period">Example data</span></div>
+          <div class="preview-metrics">
+            <div><small>Total records</small><strong>128</strong></div><div><small>Successful</small><strong>96</strong></div><div><small>Pending</small><strong>24</strong></div>
+          </div>
+          <div class="preview-chart"><div class="chart-heading"><strong>Sample activity</strong><span>Illustrative</span></div><div class="bars" aria-hidden="true">@for(height of bars;track $index){<span [style.height.%]="height"></span>}</div><div class="chart-axis"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div></div>
+          <div class="preview-row"><span class="sample-icon"><mat-icon fontSet="material-symbols-outlined">receipt_long</mat-icon></span><div><strong>Sample order #001</strong><small>Demo transaction</small></div><span class="sample-status">Successful</span></div>
+          <div class="preview-row"><span class="sample-icon waiting"><mat-icon fontSet="material-symbols-outlined">schedule</mat-icon></span><div><strong>Sample order #002</strong><small>Demo transaction</small></div><span class="sample-status pending">Pending</span></div>
+        </div>
+      </div>
+      <div class="floating-card"><span class="float-icon"><mat-icon fontSet="material-symbols-outlined">check_circle</mat-icon></span><div><strong>Simulation complete</strong><small>Example status update</small></div></div>
+    </div>
+  </div>
+</section>
+<section class="site-container feature-band" aria-label="Demo features">
+  <div><mat-icon fontSet="material-symbols-outlined">dashboard</mat-icon><span>Merchant dashboard</span></div>
+  <div><mat-icon fontSet="material-symbols-outlined">verified_user</mat-icon><span>Permission-aware access</span></div>
+  <div><mat-icon fontSet="material-symbols-outlined">integration_instructions</mat-icon><span>Developer concepts</span></div>
+  <div><mat-icon fontSet="material-symbols-outlined">science</mat-icon><span>Sandbox only</span></div>
+</section>
+<section class="site-section section-white">
+  <div class="site-container"><div class="section-heading"><div><span class="section-label">WHAT YOU CAN EXPLORE</span><h2>Built around the whole experience.</h2><p>Understand how the components of a payment system connect.</p></div><a routerLink="/services" class="text-link">All features <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a></div>
+    <payrail-feature-cards [items]="services" />
+  </div>
+</section>
+<section class="site-section section-muted">
+  <div class="site-container"><div class="section-heading"><div><span class="section-label">CHOOSE YOUR PATH</span><h2>Find the view that suits you.</h2></div></div>
+    <div class="audience-grid">
+      <article class="audience individual"><span class="audience-icon"><mat-icon fontSet="material-symbols-outlined">person</mat-icon></span><div><h3>For me</h3><p>Learn what happens to a sample transaction and what each result means.</p><a routerLink="/for-me" class="text-link">Explore the personal view <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a></div></article>
+      <article class="audience business"><span class="audience-icon"><mat-icon fontSet="material-symbols-outlined">business_center</mat-icon></span><div><h3>For my business</h3><p>See how a simulated merchant workspace organizes activity, access and events.</p><a routerLink="/for-my-business" class="text-link">Explore the workspace <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a></div></article>
+    </div>
+  </div>
+</section>
+<section class="site-section section-white"><div class="site-container">
+  <div class="section-heading"><div><span class="section-label">THE WALKTHROUGH</span><h2>Get to know PayRail in three steps.</h2></div></div>
+  <div class="steps"><article><div class="step-number">1</div><h3>Explore the features</h3><p>Get familiar with the website and the sandbox concept.</p></article><article><div class="step-number">2</div><h3>Choose a sample scenario</h3><p>Try a fictional transaction in the interactive walkthrough.</p></article><article><div class="step-number">3</div><h3>Understand the result</h3><p>Review the status explanation and learn how the software represents activity.</p></article></div>
+  <a class="site-button" routerLink="/how-to-use">View the getting-started guide <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a>
+</div></section>
+<section class="site-section section-muted"><div class="site-container"><div class="section-heading"><div><span class="section-label">NEWSROOM</span><h2>What’s new in PayRail.</h2></div><a routerLink="/newsroom" class="text-link">All updates <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a></div><div class="news-grid">@for(article of news;track article.slug){<article class="news-card"><div class="news-icon"><mat-icon fontSet="material-symbols-outlined">{{article.icon}}</mat-icon></div><span class="section-label">{{article.category}}</span><h3>{{article.title}}</h3><p>{{article.summary}}</p><a class="text-link" [routerLink]="['/newsroom',article.slug]">Read update <mat-icon fontSet="material-symbols-outlined">arrow_forward</mat-icon></a></article>}</div></div></section>
+<section class="site-section section-white"><div class="site-container"><payrail-site-cta heading="Need a hand getting started?" description="Find answers about the sandbox, transaction status and workspace navigation in the help centre." [link]="{label:'Visit help centre',path:'/help-centre'}" /></div></section>

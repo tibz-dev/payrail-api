@@ -101,6 +101,63 @@ try {
       await page.getByRole('heading',{name:heading,exact:true}).waitFor();
       await checkLayout();
     }
+    // Public marketing and learning pages require no identity or API calls.
+    await page.goto(origin+'/');
+    await page.getByRole('heading',{name:/Payment technology/}).waitFor();
+    await checkLayout();
+    await page.evaluate(()=>document.fonts.ready);
+    await page.screenshot({path:resolve(output,label+'-public-home.png'),fullPage:true});
+    if(label==='mobile'){
+      await page.getByRole('button',{name:'Open navigation'}).click();
+      await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'About',exact:true}).click();
+    }else{
+      await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'About',exact:true}).click();
+    }
+    await page.getByRole('heading',{name:/Making payment technology/}).waitFor();
+    await checkLayout();
+    for (const [path,heading] of [
+      ['/services',/One sandbox/], ['/for-me',/Understand what happens/],
+      ['/for-my-business',/Explore a merchant workspace/], ['/developers',/Understand the pieces/],
+      ['/security',/Understand access/], ['/privacy',/Keep your demonstration data/],
+      ['/sandbox-usage',/A safe space/]
+    ]) {
+      await page.goto(origin+path);
+      await page.getByRole('heading',{name:heading}).waitFor();
+      await checkLayout();
+    }
+    await page.goto(origin+'/help-centre');
+    await page.getByRole('heading',{name:'How can we help?'}).waitFor();
+    const search=page.getByRole('searchbox',{name:'Search help articles'});
+    await search.fill('real money');
+    await page.getByText('Does PayRail move real money?',{exact:true}).waitFor();
+    await search.fill('no-article-fixture-xyz');
+    await page.getByRole('heading',{name:'No articles found'}).waitFor();
+    await page.getByRole('button',{name:'Clear filters'}).click();
+    await page.getByRole('button',{name:'Transactions',exact:true}).click();
+    await page.getByText('What does Pending mean?',{exact:true}).click();
+    await page.getByText('Pending means the sample record',{exact:false}).waitFor();
+    await checkLayout();
+    await page.screenshot({path:resolve(output,label+'-public-help.png'),fullPage:true});
+    await page.goto(origin+'/newsroom');
+    await page.getByRole('heading',{name:'News and product updates.'}).waitFor();
+    await page.getByRole('button',{name:'Engineering',exact:true}).click();
+    await page.getByRole('link',{name:/Read update: Building confidence/}).click();
+    await page.getByRole('heading',{name:'Building confidence through automated tests'}).waitFor();
+    await checkLayout();
+    await page.goto(origin+'/how-to-use');
+    await page.getByRole('heading',{name:'Learn PayRail, one step at a time.'}).waitFor();
+    await page.getByRole('button',{name:'Successful',exact:true}).click();
+    await page.getByRole('button',{name:'View sample result'}).click();
+    await page.getByRole('heading',{name:'Sample record completed'}).waitFor();
+    await checkLayout();
+    await page.screenshot({path:resolve(output,label+'-public-walkthrough.png'),fullPage:true});
+    await page.getByRole('button',{name:'Reset walkthrough'}).click();
+    await page.getByRole('heading',{name:'Sample record completed'}).waitFor({state:'detached'});
+    await page.goto(origin+'/missing-public-route');
+    await page.getByRole('heading',{name:"We couldn't find that page."}).waitFor();
+    await checkLayout();
+    assert.deepEqual(unexpected,[],'Unexpected public API calls');
+    console.log(label+' public navigation, help search, articles and walkthrough passed');
     await page.goto(origin+'/register');
     await page.getByLabel('Business name').fill('Sample sandbox workspace');
     await page.getByLabel('Contact name').fill('Fixture user');
