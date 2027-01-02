@@ -7,14 +7,14 @@ export interface NewsArticle {slug:string;category:string;title:string;summary:s
 export const NAV:SiteLink[]=[
   {label:'Home',path:'/'},{label:'About',path:'/about'},{label:'Services',path:'/services'},
   {label:'For me',path:'/for-me'},{label:'For my business',path:'/for-my-business'},
-  {label:'Newsroom',path:'/newsroom'},{label:'Help centre',path:'/help-centre'},
+  {label:'Newsroom',path:'/newsroom'},{label:'Help centre',path:'/help-centre'},{label:'API docs',path:'/api-docs'},
 ];
 
 export const SERVICES:FeatureCard[]=[
   {icon:'receipt_long',title:'Transaction lifecycle',description:'Explore how sample payment records progress through pending, successful and failed states.',link:{label:'Explore the sandbox',path:'/how-to-use'}},
   {icon:'dashboard',title:'Workspace dashboard',description:'Review sandbox activity, status summaries and detailed transaction history.',link:{label:'For my business',path:'/for-my-business'}},
   {icon:'admin_panel_settings',title:'Team and access',description:'Understand workspace permissions, user management, restricted access and audit records.',link:{label:'Learn about access',path:'/security'}},
-  {icon:'webhook',title:'Developer tools',description:'Explore the concepts behind APIs, test credentials and delivery events in a mock environment.',link:{label:'Developer resources',path:'/developers'}},
+  {icon:'webhook',title:'Developer tools',description:'Explore the concepts behind APIs, test credentials and delivery events in a mock environment.',link:{label:'API documentation',path:'/api-docs'}},
   {icon:'notifications',title:'Activity and transparency',description:'See how notifications, event history and audit logs help explain system activity.',link:{label:'Explore features',path:'/services'}},
   {icon:'devices',title:'Account security',description:'Learn how email verification, password changes and session management are represented.',link:{label:'Security overview',path:'/security'}},
 ];
@@ -42,7 +42,7 @@ export const CONTENT:Record<string,ContentPage>={
     {icon:'rule',title:'Validation and permissions',description:'Backend checks control access to workspace resources; the interface reflects those rules.'},
     {icon:'event_available',title:'Event lifecycle',description:'Learn the meaning of event history, retries and delivery status through simulated examples.'},
     {icon:'bug_report',title:'Testing',description:'Automated backend and frontend checks exercise representative sandbox scenarios.'}
-  ],callout:'This site does not provide live provider credentials, bank integration or real payment acceptance.',cta:{label:'View the getting-started guide',path:'/how-to-use'}},
+  ],callout:'Explore the public API contract, Swagger and a real read-only health check.',cta:{label:'Open API documentation',path:'/api-docs'}},
   security:{eyebrow:'Security overview',title:'Understand access, identity and accountability.',intro:'The demo illustrates account security and workspace authorization. It does not claim regulatory certification, live financial-grade security or guarantees.',sections:[
     {icon:'mail',title:'Email verification',description:'Account verification is separate from the password chosen at registration in the sandbox.'},
     {icon:'lock',title:'Password and session management',description:'The merchant portal includes password changes and session visibility for the account.'},
