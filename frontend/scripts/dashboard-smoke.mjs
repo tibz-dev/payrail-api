@@ -152,7 +152,7 @@ try {
     await checkLayout();
     await page.screenshot({path:resolve(output,label+'-public-walkthrough.png'),fullPage:true});
     await page.getByRole('button',{name:'Reset walkthrough'}).click();
-    assert.equal(await page.getByRole('heading',{name:'Sample record completed'}).count(),0);
+    await page.getByRole('heading',{name:'Sample record completed'}).waitFor({state:'detached'});
     await page.goto(origin+'/missing-public-route');
     await page.getByRole('heading',{name:"We couldn't find that page."}).waitFor();
     await checkLayout();
